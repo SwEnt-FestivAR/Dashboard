@@ -22,14 +22,16 @@ const HALF_LIFE_DAYS = 14; // a change counts half as much after two weeks (two 
  * hotspots need: commits touching it, by whom, when last, and its recent activity `heat`.
  * heat = Σ over its commits of 0.5^(age / HALF_LIFE_DAYS) × log2(1 + lines changed in the file), where the
  * age is measured from the newest commit (so the score does not depend on when the script runs).
+ * Renames are followed: changes made under an older path count for the file's current path (see renamedPath()).
  * Each commit also gets `landed`, when it reached the branch (see landingTimes()).
  * Returns { commits: [[unix, login, added, deleted, landed]], fileChanges: { path: { n, heat, last, authors: { login: n } } } }.
  */
 export function readCommits(branch) {
-  const log = git('log', branch, '--format=%x1e%H%x1f%P%x1f%an%x1f%ae%x1f%at', '--numstat');
+  const log = git('log', branch, '-M', '--format=%x1e%H%x1f%P%x1f%an%x1f%ae%x1f%at', '--numstat');
   const landed = landingTimes(branch);
   const commits = [];
   const fileChanges = {};
+  const current = {}; // older path -> path it has now, filled while walking back in time
   let newest = null;
   for (const chunk of log.split('\x1e').slice(1)) {
     const [head, ...stats] = chunk.split('\n');
@@ -41,8 +43,11 @@ export function readCommits(branch) {
     const login = resolve(name, email, sha);
     let add = 0, del = 0;
     for (const line of stats) {
-      const [a, d, file] = line.split('\t');
-      if (!file) continue;
+      const [a, d, entry] = line.split('\t');
+      if (!entry) continue;
+      const [from, to] = renamedPath(entry);
+      const file = current[to] || to;
+      if (from !== to) current[from] = file;
       const changed = /^\d+$/.test(a) ? Number(a) + Number(d) : 0; // binary files show "-"
       add += changed && Number(a);
       del += changed && Number(d);
@@ -54,6 +59,21 @@ export function readCommits(branch) {
     commits.push([t, login, add, del, landed.get(sha)]);
   }
   return { commits, fileChanges };
+}
+
+/**
+ * [old path, new path] of a --numstat entry: "a/{Old.kt => New.kt}", "a/{ => b}/X.kt" or "old => new" for a
+ * rename, otherwise the same path twice.
+ */
+function renamedPath(entry) {
+  const braces = entry.match(/^(.*)\{(.*) => (.*)\}(.*)$/);
+  if (braces) {
+    const [, pre, from, to, post] = braces;
+    const join = (mid) => `${pre}${mid}${post}`.replace('//', '/');
+    return [join(from), join(to)];
+  }
+  const plain = entry.split(' => ');
+  return plain.length === 2 ? plain : [entry, entry];
 }
 
 /**
@@ -113,8 +133,7 @@ function percentile(values) {
  * Kotlin files of app/src (the file graph of files.mjs) ranked by a score out of 100: each criterion becomes a percentile
  * (robust to extreme values), then score = 50% usages + 30% recent activity (heat) + 20% lines.
  * Percentiles are measured among production files (app/src/main): test files are never used elsewhere and
- * would skew them; tests are still scored, against that same scale. Renamed files count only under their
- * current name.
+ * would skew them; tests are still scored, against that same scale.
  */
 export function hotspots({ p, l, e }, fileChanges) {
   const usesOf = usageCounter(p, e);
