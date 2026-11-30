@@ -49,6 +49,8 @@
 //
 //   files            every Kotlin file of app/src: { p: [paths], l: [lines], e: [[i, j]] }, where i, j are indexes in p and
 //                    the edge means "file i mentions the class of file j" (see fileGraph() in lib/files.mjs)
+//   kt               [[unix, production files added, test files added]] per PR merge (or direct push) that changed the
+//                    number of Kotlin files of app/src, oldest first; negative = removed (see kotlinChanges() in lib/files.mjs)
 //
 // How screens are found (lib/screens.mjs): any file matching UI_RE, i.e.
 // app/src/main/java/**/ui/<feature>/**/<Key>(Screen|ViewModel|Fragment).kt.
@@ -61,7 +63,7 @@ import path from 'node:path';
 import { OUT, REPO, SITE_REPO, SRC, TOKEN, git } from './lib/env.mjs';
 import { fromApiUser, learnFromApiCommits, people } from './lib/people.mjs';
 import { api, apiCalls, openPRDetails, prReviews } from './lib/github.mjs';
-import { fileGraph } from './lib/files.mjs';
+import { fileGraph, kotlinChanges } from './lib/files.mjs';
 import { navigationGraph } from './lib/navigation.mjs';
 import { hotspots, readCommits } from './lib/repo.mjs';
 import { buildUnits } from './lib/screens.mjs';
@@ -101,6 +103,7 @@ async function main() {
     navigation: navigationGraph(allFiles),
     hotspots: hotspots(files, fileChanges, branch),
     files,
+    kt: kotlinChanges(branch),
   };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(data));

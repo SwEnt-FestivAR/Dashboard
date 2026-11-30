@@ -1,6 +1,8 @@
-// Graph of every Kotlin file of app/src and of which file uses which (data.files), shown as the file graph and list of the Code tab.
+// Graph of every Kotlin file of app/src and of which file uses which (data.files), shown as the file graph and list of the Code tab,
+// and how the number of Kotlin files grew (data.kt, for the Trends tab).
 
 import path from 'node:path';
+import { git } from './env.mjs';
 import { countLines, readFile } from './repo.mjs';
 
 /**
@@ -21,4 +23,37 @@ export function fileGraph(allFiles) {
     }
   });
   return { p, l: texts.map(countLines), e };
+}
+
+/** "main" or "test" for a Kotlin file of app/src (test/ = unit tests, androidTest/ = UI tests), otherwise null. */
+function kind(file) {
+  if (!file?.endsWith('.kt')) return null;
+  if (file.startsWith('app/src/main/')) return 'main';
+  return /^app\/src\/(test|androidTest)\//.test(file) ? 'test' : null;
+}
+
+/**
+ * [[unix, production files added, test files added]]: how each commit of the first-parent chain of the branch
+ * (i.e. each PR merge, or direct push) changed the number of Kotlin files of app/src, oldest first; deletions
+ * count negative and a rename counts when it moves a file in or out of the tests. Diffing each step against its
+ * first parent counts every file once, even when two branches added the same file. Summed up, the counts give
+ * today's file graph.
+ */
+export function kotlinChanges(branch) {
+  const log = git('log', branch, '--first-parent', '--diff-merges=first-parent', '-M', '--diff-filter=ADR', '--name-status',
+    '--format=%x1e%ct', '--', 'app/src');
+  const changes = [];
+  for (const chunk of log.split('\x1e').slice(1)) {
+    const [at, ...lines] = chunk.split('\n');
+    const delta = { main: 0, test: 0 };
+    for (const line of lines) {
+      const [status, a, b] = line.split('\t');
+      if (!status) continue;
+      const [gone, added] = { A: [null, a], D: [a, null] }[status] || [a, b]; // R<score>: a renamed to b
+      if (kind(gone)) delta[kind(gone)]--;
+      if (kind(added)) delta[kind(added)]++;
+    }
+    if (delta.main || delta.test) changes.push([Number(at), delta.main, delta.test]);
+  }
+  return changes.reverse();
 }
