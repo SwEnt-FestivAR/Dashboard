@@ -1,4 +1,5 @@
-// Daily series of the Trends tab derived from data.json (pure logic): per-day sums of dated events.
+// Daily series of the Trends tab derived from data.json (pure logic): per-day sums of dated events, and
+// running totals of them.
 
 import { addDays, dayStart } from '../core/utils.js';
 import { NOW } from '../core/store.js';
@@ -21,4 +22,13 @@ export function dailySums(events) {
     days.push([day, ...(byDay.get(day) || Array(width).fill(0))]);
   }
   return days;
+}
+
+/** The same rows with each value replaced by its running total since the first day. */
+export function runningTotals(days) {
+  let totals = null;
+  return days.map(([day, ...values]) => {
+    totals = totals ? totals.map((s, i) => s + values[i]) : values;
+    return [day, ...totals];
+  });
 }
