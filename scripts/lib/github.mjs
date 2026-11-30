@@ -12,6 +12,26 @@ export const apiCalls = () => calls;
 
 const HEADERS = { 'User-Agent': 'festivar-dashboard', ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}) };
 
+const RETRIES = 3; // attempts after the first one, for GitHub's transient errors
+
+/**
+ * fetch() that retries, after 5 s, 10 s then 15 s, when GitHub has a transient failure: a network error or a 5xx
+ * status (502/504 come as an HTML page, typically when a heavy GraphQL query times out). Returns { res, text }:
+ * the body is read as text so that callers can report a non-JSON answer instead of crashing on JSON.parse.
+ */
+async function request(url, init, attempt = 0) {
+  try {
+    const res = await fetch(url, init);
+    if (res.status < 500 || attempt === RETRIES) return { res, text: await res.text() };
+    console.warn(`${res.status} on ${url}, retrying`);
+  } catch (e) {
+    if (attempt === RETRIES) throw e;
+    console.warn(`${e.message} on ${url}, retrying`);
+  }
+  await new Promise((done) => setTimeout(done, 5000 * (attempt + 1)));
+  return request(url, init, attempt + 1);
+}
+
 /**
  * GET a REST endpoint. `url` is relative to /repos/{REPO}/ unless it is absolute.
  * With { all: true }, follows the `Link: rel="next"` header and returns every page concatenated.
@@ -27,9 +47,9 @@ export async function api(url, { all = false } = {}) {
       ({ body, next } = JSON.parse(fs.readFileSync(cacheFile, 'utf8')));
     } else {
       calls++;
-      const res = await fetch(url, { headers: { Accept: 'application/vnd.github+json', ...HEADERS } });
-      if (!res.ok) throw new Error(`${res.status} ${res.statusText} on ${url}: ${(await res.text()).slice(0, 200)}`);
-      body = await res.json();
+      const { res, text } = await request(url, { headers: { Accept: 'application/vnd.github+json', ...HEADERS } });
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText} on ${url}: ${text.slice(0, 200)}`);
+      body = JSON.parse(text);
       next = /<([^>]+)>;\s*rel="next"/.exec(res.headers.get('link') || '')?.[1] || null;
       if (cacheFile) {
         fs.mkdirSync(CACHE, { recursive: true });
@@ -76,13 +96,14 @@ export async function prReviews() {
   let cursor = null;
   do {
     calls++;
-    const res = await fetch('https://api.github.com/graphql', {
+    const { res, text } = await request('https://api.github.com/graphql', {
       method: 'POST',
       headers: { ...HEADERS, 'Content-Type': 'application/json' },
       body: JSON.stringify({ query: REVIEWS_QUERY, variables: { owner, name, cursor } }),
     });
-    const json = await res.json();
-    if (!res.ok || json.errors) throw new Error(`GraphQL: ${res.status} ${JSON.stringify(json.errors || json).slice(0, 300)}`);
+    if (!res.ok) throw new Error(`GraphQL: ${res.status} ${text.slice(0, 300)}`);
+    const json = JSON.parse(text);
+    if (json.errors) throw new Error(`GraphQL: ${JSON.stringify(json.errors).slice(0, 300)}`);
     const page = json.data.repository.pullRequests;
     for (const pr of page.nodes) {
       out[pr.number] = {
