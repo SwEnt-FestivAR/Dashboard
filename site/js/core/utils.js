@@ -52,6 +52,16 @@ export function addWeeks(t, n) {
   return d.getTime() / 1000;
 }
 
+/** Unix time of local midnight of the day that contains t. */
+export const dayStart = (t) => new Date(t * 1000).setHours(0, 0, 0, 0) / 1000;
+
+/** t moved by n days in local calendar time (midnight stays midnight across daylight-saving changes). */
+export function addDays(t, n) {
+  const d = new Date(t * 1000);
+  d.setDate(d.getDate() + n);
+  return d.getTime() / 1000;
+}
+
 /** "Fri 31 Oct, 12:00". */
 export const fmtWeekDay = (t) => new Date(t * 1000)
   .toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });

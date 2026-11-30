@@ -1,9 +1,11 @@
 // Trends tab: curves over the semester from history.json, the daily snapshots that the workflow keeps on
-// the `data` branch (see scripts/snapshot.mjs). The file is loaded the first time the tab is shown.
+// the `data` branch (see scripts/snapshot.mjs), loaded the first time the tab is shown; plus team-wide daily
+// curves derived from data.json (see trends/code-charts.js).
 
 import { $, css, fmtDate, fmtShortDate, ts } from '../core/utils.js';
 import { chart, chartCard, chartOptions, kpis } from '../core/ui.js';
 import { STATUSES } from '../screens/units.js';
+import { codeChartsHtml, lineSeries, renderCodeCharts } from '../trends/code-charts.js';
 
 let history = null; // null = not loaded yet, [] = missing or empty
 
@@ -11,7 +13,8 @@ const html = `
   <div class="card notice" id="trendsNotice" hidden></div>
   <div class="kpis" id="trendsKpis"></div>
   ${chartCard('Open PRs and issues', 'flowChart', 'one point per day', true)}
-  ${chartCard('Screens per status', 'screensChart', '', true)}`;
+  ${chartCard('Screens per status', 'screensChart', '', true)}
+  ${codeChartsHtml}`;
 
 async function load() {
   try {
@@ -30,6 +33,7 @@ const delta = (key, pick = (h) => h[key]) => {
 };
 
 async function render() {
+  renderCodeCharts(); // from data.json: drawn even before any history exists
   if (!history) await load();
   const notice = $('#trendsNotice');
   notice.hidden = history.length >= 2;
@@ -48,19 +52,16 @@ async function render() {
   ]);
 
   const labels = history.map((h) => fmtShortDate(ts(h.d)));
-  const line = (label, values, color, dashed = false) => ({
-    label, data: values, borderColor: color, backgroundColor: color, borderDash: dashed ? [5, 4] : [], tension: 0.3, pointRadius: 2,
-  });
   const series = (key) => history.map((h) => h[key]);
   chart('flowChart', {
     type: 'line',
     data: {
       labels,
       datasets: [
-        line('Open PRs', series('prsOpen'), css('--accent')),
-        line('Draft PRs', series('prsDraft'), css('--accent'), true),
-        line('Open issues', series('issuesOpen'), css('--warn')),
-        line('Unassigned issues', series('issuesUnassigned'), css('--warn'), true),
+        lineSeries('Open PRs', series('prsOpen'), css('--accent')),
+        lineSeries('Draft PRs', series('prsDraft'), css('--accent'), true),
+        lineSeries('Open issues', series('issuesOpen'), css('--warn')),
+        lineSeries('Unassigned issues', series('issuesUnassigned'), css('--warn'), true),
       ],
     },
     options: chartOptions({ legend: true }),
@@ -70,7 +71,7 @@ async function render() {
     data: {
       labels,
       datasets: STATUSES.map((s) => ({
-        ...line(s.label, history.map((h) => h.screens[s.id] || 0), css(s.css)), fill: true, pointRadius: 0,
+        ...lineSeries(s.label, history.map((h) => h.screens[s.id] || 0), css(s.css)), fill: true, pointRadius: 0,
       })),
     },
     options: chartOptions({ legend: true, stacked: true }),

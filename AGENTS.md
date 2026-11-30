@@ -55,6 +55,9 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
         │   ├── card.js          HTML of one screen card
         │   ├── timeline.js      Gantt view of the status periods of each screen (Cards / Timeline toggle)
         │   └── status-dialog.js dialog that builds a status.json entry
+        ├── trends/
+        │   ├── series.js        per-day sums of dated events (pure logic)
+        │   └── code-charts.js   Trends charts drawn from data.json (the git history of the semester)
         ├── week/
         │   └── issues.js        This week: issues per person, unassigned user stories / tasks (+ their Markdown)
         ├── reviews/
@@ -75,7 +78,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
             ├── reviews.js       per-person review charts and table, weekly charts, overall table, matrix, PR sizes
             ├── milestones.js
             ├── code.js          file graph and list + navigation graph + hotspots (data.files, data.navigation, data.hotspots)
-            ├── trends.js        curves from history.json (loaded on first display)
+            ├── trends.js        curves from history.json (loaded on first display) + the charts of trends/
             └── person.js        profile page, hidden from the nav, route #person/<login>
 ```
 
@@ -86,7 +89,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
 ### Dependency direction
 
 ```
-main.js ──> tabs/index.js ──> tabs/*.js ──> screens/*.js, code/*.js, reviews/*.js, week/*.js ──> core/ui.js ──> core/store.js ──> core/utils.js
+main.js ──> tabs/index.js ──> tabs/*.js ──> screens/*.js, code/*.js, reviews/*.js, trends/*.js, week/*.js ──> core/ui.js ──> core/store.js ──> core/utils.js
 ```
 
 - Imports only go **left to right** (downwards).

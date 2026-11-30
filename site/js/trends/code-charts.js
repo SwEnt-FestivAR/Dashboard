@@ -1,0 +1,34 @@
+// Code charts of the Trends tab, from data.json rather than history.json, so they cover the whole semester
+// even before any snapshot exists. Every point is a day; commits are dated by when they reached the default
+// branch (their PR merge).
+
+import { css, fmtShortDate } from '../core/utils.js';
+import { D } from '../core/store.js';
+import { chart, chartCard, chartOptions } from '../core/ui.js';
+import { dailySums } from './series.js';
+
+export const codeChartsHtml = `
+  ${chartCard('Lines added and deleted per day', 'linesChart', 'whole team, every file of the default branch', true)}`;
+
+/** A Chart.js line dataset in the look of the Trends tab. */
+export const lineSeries = (label, values, color, dashed = false) => ({
+  label, data: values, borderColor: color, backgroundColor: color, borderDash: dashed ? [5, 4] : [], tension: 0.3, pointRadius: 2,
+});
+
+/** Draws a line chart of days: [[day, ...values]], with one dataset per [label, value index, color]. */
+function dayChart(id, days, series) {
+  chart(id, {
+    type: 'line',
+    data: {
+      labels: days.map(([day]) => fmtShortDate(day)),
+      datasets: series.map(([label, i, color]) => ({ ...lineSeries(label, days.map((d) => d[i]), color), pointRadius: 0 })),
+    },
+    options: chartOptions({ legend: true }),
+  });
+}
+
+/** Draws the code charts. */
+export function renderCodeCharts() {
+  const lines = dailySums(D.commits.map((c) => [c.landed ?? c.t, c.add, c.del]));
+  dayChart('linesChart', lines, [['Added', 1, css('--ok')], ['Deleted', 2, css('--bad')]]);
+}
