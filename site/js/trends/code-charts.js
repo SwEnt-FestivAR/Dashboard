@@ -9,7 +9,8 @@ import { dailySums, runningTotals } from './series.js';
 
 export const codeChartsHtml = `
   ${chartCard('Lines added and deleted per day', 'linesChart', 'whole team, every file of the default branch', true)}
-  ${chartCard('Size of the code', 'codeSizeChart', 'lines added minus lines deleted since the first commit, every file', true)}`;
+  ${chartCard('Size of the code', 'codeSizeChart', 'lines added minus lines deleted since the first commit, every file', true)}
+  ${chartCard('Kotlin files', 'ktFilesChart', 'files of app/src: production code and tests', true)}`;
 
 /** A Chart.js line dataset in the look of the Trends tab. */
 export const lineSeries = (label, values, color, dashed = false) => ({
@@ -34,4 +35,7 @@ export function renderCodeCharts() {
   dayChart('linesChart', lines, [['Added', 1, css('--ok')], ['Deleted', 2, css('--bad')]]);
   const size = runningTotals(lines).map(([day, add, del]) => [day, add - del]);
   dayChart('codeSizeChart', size, [['Lines', 1, css('--accent')]]);
+  const kotlin = runningTotals(dailySums(D.kt));
+  const files = kotlin.map(([day, main, test]) => [day, main, test, main + test]);
+  dayChart('ktFilesChart', files, [['Production', 1, css('--accent')], ['Tests', 2, css('--ok')], ['Total', 3, css('--muted')]]);
 }
