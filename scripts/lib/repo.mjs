@@ -62,7 +62,7 @@ export function readCommits(branch) {
  * [old path, new path] of a --numstat entry: "a/{Old.kt => New.kt}", "a/{ => b}/X.kt" or "old => new" for a
  * rename, otherwise the same path twice.
  */
-function renamedPath(entry) {
+export function renamedPath(entry) {
   const braces = entry.match(/^(.*)\{(.*) => (.*)\}(.*)$/);
   if (braces) {
     const [, pre, from, to, post] = braces;

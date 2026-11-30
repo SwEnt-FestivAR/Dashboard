@@ -1,9 +1,9 @@
 // Graph of every Kotlin file of app/src and of which file uses which (data.files), shown as the file graph and list of the Code tab,
-// and how the number of Kotlin files grew (data.kt, for the Trends tab).
+// and how the Kotlin files grew in number and lines (data.kt, for the Trends tab).
 
 import path from 'node:path';
 import { git } from './env.mjs';
-import { countLines, readFile } from './repo.mjs';
+import { countLines, readFile, renamedPath } from './repo.mjs';
 
 /**
  * { p: [paths], l: [lines], e: [[i, j]] }: the Kotlin files of app/src (production and tests), and an edge
@@ -33,27 +33,35 @@ function kind(file) {
 }
 
 /**
- * [[unix, production files added, test files added]]: how each commit of the first-parent chain of the branch
- * (i.e. each PR merge, or direct push) changed the number of Kotlin files of app/src, oldest first; deletions
- * count negative and a rename counts when it moves a file in or out of the tests. Diffing each step against its
- * first parent counts every file once, even when two branches added the same file. Summed up, the counts give
+ * [[unix, production files added, test files added, production lines added, test lines added]]: how each commit
+ * of the first-parent chain of the branch (i.e. each PR merge, or direct push) changed the Kotlin files of
+ * app/src, oldest first; deletions count negative. Diffing each step against its first parent counts every
+ * change once, even when two branches made the same one. A rename counts as a file only when it moves a file in
+ * or out of the tests (its lines then stay on their old side: rare enough to ignore). Summed up, the counts give
  * today's file graph.
  */
 export function kotlinChanges(branch) {
-  const log = git('log', branch, '--first-parent', '--diff-merges=first-parent', '-M', '--diff-filter=ADR', '--name-status',
+  const log = git('log', branch, '--first-parent', '--diff-merges=first-parent', '-M', '--raw', '--numstat',
     '--format=%x1e%ct', '--', 'app/src');
   const changes = [];
   for (const chunk of log.split('\x1e').slice(1)) {
     const [at, ...lines] = chunk.split('\n');
-    const delta = { main: 0, test: 0 };
+    const files = { main: 0, test: 0 }, added = { main: 0, test: 0 };
     for (const line of lines) {
-      const [status, a, b] = line.split('\t');
-      if (!status) continue;
-      const [gone, added] = { A: [null, a], D: [a, null] }[status] || [a, b]; // R<score>: a renamed to b
-      if (kind(gone)) delta[kind(gone)]--;
-      if (kind(added)) delta[kind(added)]++;
+      const [head, a, b] = line.split('\t');
+      if (!head) continue;
+      if (head.startsWith(':')) { // --raw: ":<modes> <blobs> <status>\t<path>[\t<new path>]"
+        const status = head.split(' ').pop()[0];
+        const [gone, created] = { A: [null, a], D: [a, null], R: [a, b] }[status] || [];
+        if (kind(gone)) files[kind(gone)]--;
+        if (kind(created)) files[kind(created)]++;
+      } else if (/^\d+$/.test(head)) { // --numstat: "<added>\t<deleted>\t<path>" ("-" for binary files)
+        const file = kind(renamedPath(b)[1]);
+        if (file) added[file] += Number(head) - Number(a);
+      }
     }
-    if (delta.main || delta.test) changes.push([Number(at), delta.main, delta.test]);
+    const row = [files.main, files.test, added.main, added.test];
+    if (row.some(Boolean)) changes.push([Number(at), ...row]);
   }
   return changes.reverse();
 }

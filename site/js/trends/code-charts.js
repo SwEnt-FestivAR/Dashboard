@@ -10,7 +10,8 @@ import { dailySums, runningTotals } from './series.js';
 export const codeChartsHtml = `
   ${chartCard('Lines added and deleted per day', 'linesChart', 'whole team, every file of the default branch', true)}
   ${chartCard('Size of the code', 'codeSizeChart', 'lines added minus lines deleted since the first commit, every file', true)}
-  ${chartCard('Kotlin files', 'ktFilesChart', 'files of app/src: production code and tests', true)}`;
+  ${chartCard('Kotlin files', 'ktFilesChart', 'files of app/src: production code and tests', true)}
+  ${chartCard('Average size of a Kotlin file', 'ktSizeChart', 'lines per file: growing files, or split into smaller ones?', true)}`;
 
 /** A Chart.js line dataset in the look of the Trends tab. */
 export const lineSeries = (label, values, color, dashed = false) => ({
@@ -38,4 +39,7 @@ export function renderCodeCharts() {
   const kotlin = runningTotals(dailySums(D.kt));
   const files = kotlin.map(([day, main, test]) => [day, main, test, main + test]);
   dayChart('ktFilesChart', files, [['Production', 1, css('--accent')], ['Tests', 2, css('--ok')], ['Total', 3, css('--muted')]]);
+  const perFile = (lines, count) => (count ? Math.round(lines / count) : null);
+  const sizes = kotlin.map(([day, main, test, mainLines, testLines]) => [day, perFile(mainLines, main), perFile(testLines, test)]);
+  dayChart('ktSizeChart', sizes, [['Production', 1, css('--accent')], ['Tests', 2, css('--ok')]]);
 }

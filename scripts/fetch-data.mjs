@@ -49,8 +49,9 @@
 //
 //   files            every Kotlin file of app/src: { p: [paths], l: [lines], e: [[i, j]] }, where i, j are indexes in p and
 //                    the edge means "file i mentions the class of file j" (see fileGraph() in lib/files.mjs)
-//   kt               [[unix, production files added, test files added]] per PR merge (or direct push) that changed the
-//                    number of Kotlin files of app/src, oldest first; negative = removed (see kotlinChanges() in lib/files.mjs)
+//   kt               [[unix, production files added, test files added, production lines added, test lines added]] per PR merge
+//                    (or direct push) that changed the Kotlin files of app/src, oldest first; negative = removed
+//                    (see kotlinChanges() in lib/files.mjs)
 //
 // How screens are found (lib/screens.mjs): any file matching UI_RE, i.e.
 // app/src/main/java/**/ui/<feature>/**/<Key>(Screen|ViewModel|Fragment).kt.
