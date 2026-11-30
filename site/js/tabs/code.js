@@ -1,7 +1,7 @@
 // Code tab: every Kotlin file as a graph and a list, with what each one uses and what uses it; the app's
 // navigation graph; and hotspots, i.e. files with a lot of recent activity that are also complex (the best
-// refactoring candidates; score computed in scripts/lib/repo.mjs), with their main owner and a warning when
-// one person owns almost everything.
+// refactoring candidates; score computed in scripts/lib/repo.mjs), with their main owner (click to see every author)
+// and a warning when one person owns almost everything.
 
 import { $, $$, esc, plural, sumBy } from '../core/utils.js';
 import { D, P, ago, repoUrl } from '../core/store.js';
@@ -115,11 +115,27 @@ function renderNavGraph() {
   }
 }
 
+/** One author of a hotspot: avatar, name and share of the file's current lines they wrote ("<1%" for a few lines). */
+const authorHtml = (a, total) => `<span class="hs-author">${avatar(a.login, 'sm', `${a.n}/${total} lines · `)}${esc(P(a.login).name)}
+  <b>${Math.round((a.n / total) * 100) || '<1'}%</b></span>`;
+
+/**
+ * The main owner of a hotspot (who wrote most of its current lines); when others wrote some too, a click
+ * unfolds every author with their share, most first. Empty for an empty file.
+ */
+function ownersHtml(authors, total) {
+  const [owner, ...others] = authors;
+  if (!owner) return '';
+  if (!others.length) return `<div class="hs-owner">${authorHtml(owner, total)}</div>`;
+  return `<details class="hs-owner"><summary>${authorHtml(owner, total)}<span class="muted small">+${others.length}</span></summary>
+    ${others.map((a) => authorHtml(a, total)).join('')}</details>`;
+}
+
 /** One hotspot. Its cells are placed with grid areas, so the same markup is a row on desktop and a card on phones. */
 function hotspotRow(h, rank) {
   const total = sumBy(h.authors, (a) => a.n);
   const owner = h.authors[0];
-  const share = owner.n / total;
+  const share = owner ? owner.n / total : 0;
   const dir = h.f.split('/').slice(-3, -1).join('/');
   return `<div class="hotspot">
     <span class="rank">${rank + 1}</span>
@@ -128,8 +144,7 @@ function hotspotRow(h, rank) {
     <div class="hs-score" title="Score out of 100"><b>${h.score}</b><div class="hs-bar"><div style="width:${h.score}%"></div></div></div>
     <span class="hs-metrics muted small" title="${plural(h.n, 'commit')} in total">
       used by ${plural(h.uses, 'file')} · activity ${h.heat} · ${h.lines} lines<br>last change ${ago(h.last)}</span>
-    <span class="hs-owner">${avatar(owner.login, 'sm', `${owner.n}/${total} lines · `)}${esc(P(owner.login).name)}
-      <b>${Math.round(share * 100)}%</b></span>
+    ${ownersHtml(h.authors, total)}
     <span class="hs-pill">${share >= OWNER_WARNING
       ? '<span class="pill warn" title="One person wrote almost all the lines">bus factor 1</span>'
       : `<span class="pill">${plural(h.authors.length, 'author')}</span>`}</span>

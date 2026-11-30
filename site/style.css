@@ -293,7 +293,9 @@ a.pill:hover { text-decoration: none; filter: brightness(1.1); }
 .hs-bar { flex: 1; height: 8px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
 .hs-bar div { height: 100%; background: linear-gradient(90deg, var(--warn), var(--bad)); border-radius: 99px; }
 .hs-metrics { grid-area: metrics; line-height: 1.5; }
-.hs-owner { grid-area: owner; display: flex; align-items: center; gap: 6px; font-size: 13px; min-width: 0; }
+.hs-owner { grid-area: owner; display: flex; flex-direction: column; gap: 4px; font-size: 13px; min-width: 0; }
+.hs-owner summary { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.hs-author { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .hs-pill { grid-area: pill; }
 @media (max-width: 900px) {
   .hotspot { grid-template-columns: 24px 1fr auto; align-items: start; padding: 12px 4px;
