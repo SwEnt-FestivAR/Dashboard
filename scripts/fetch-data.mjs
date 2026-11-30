@@ -44,7 +44,8 @@
 //                    (see navigationGraph() in lib/navigation.mjs for how it is read)
 //   hotspots         every Kotlin file of app/src by score, most first (see hotspots() in lib/repo.mjs):
 //                    [{ f: path, n: commits touching it (merges excluded), heat: recent activity, uses: other production files
-//                       using it, lines, last: unix of its last change, score: 0–100, authors: [{login, n}] (most first) }]
+//                       using it, lines, last: unix of its last change, score: 0–100,
+//                       authors: [{login, n: lines of the file they wrote, by git blame}] (most first) }]
 //
 //   files            every Kotlin file of app/src: { p: [paths], l: [lines], e: [[i, j]] }, where i, j are indexes in p and
 //                    the edge means "file i mentions the class of file j" (see fileGraph() in lib/files.mjs)
@@ -98,7 +99,7 @@ async function main() {
     milestones: milestones.map((m) => ({ title: m.title, state: m.state, due: m.due_on })),
     units: buildUnits(allFiles, openPRs, branch),
     navigation: navigationGraph(allFiles),
-    hotspots: hotspots(files, fileChanges),
+    hotspots: hotspots(files, fileChanges, branch),
     files,
   };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });

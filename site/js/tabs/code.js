@@ -11,7 +11,7 @@ import { fileGraphSvg } from '../code/file-radial.js';
 import { filePanelHtml, fileTreeHtml } from '../code/file-tree.js';
 import { navGraphSvg } from '../code/nav-graph.js';
 
-const OWNER_WARNING = 0.8; // share of commits above which the file has a bus factor of 1
+const OWNER_WARNING = 0.8; // share of the lines above which the file has a bus factor of 1
 
 const state = {
   file: null, // index in D.files.p of the file selected in the graph or the list, or null
@@ -128,10 +128,10 @@ function hotspotRow(h, rank) {
     <div class="hs-score" title="Score out of 100"><b>${h.score}</b><div class="hs-bar"><div style="width:${h.score}%"></div></div></div>
     <span class="hs-metrics muted small" title="${plural(h.n, 'commit')} in total">
       used by ${plural(h.uses, 'file')} · activity ${h.heat} · ${h.lines} lines<br>last change ${ago(h.last)}</span>
-    <span class="hs-owner">${avatar(owner.login, 'sm', `${owner.n}/${total} commits · `)}${esc(P(owner.login).name)}
+    <span class="hs-owner">${avatar(owner.login, 'sm', `${owner.n}/${total} lines · `)}${esc(P(owner.login).name)}
       <b>${Math.round(share * 100)}%</b></span>
     <span class="hs-pill">${share >= OWNER_WARNING
-      ? '<span class="pill warn" title="One person made almost all the changes">bus factor 1</span>'
+      ? '<span class="pill warn" title="One person wrote almost all the lines">bus factor 1</span>'
       : `<span class="pill">${plural(h.authors.length, 'author')}</span>`}</span>
   </div>`;
 }

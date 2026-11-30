@@ -17,12 +17,12 @@ const HALF_LIFE_DAYS = 14; // a change counts half as much after two weeks (two 
 
 /**
  * Commits of the default branch with their line stats (merge commits excluded), plus, per file, what the
- * hotspots need: commits touching it, by whom, when last, and its recent activity `heat`.
+ * hotspots need: commits touching it, when last, and its recent activity `heat`.
  * heat = Σ over its commits of 0.5^(age / HALF_LIFE_DAYS) × log2(1 + lines changed in the file), where the
  * age is measured from the newest commit (so the score does not depend on when the script runs).
  * Renames are followed: changes made under an older path count for the file's current path (see renamedPath()).
  * Each commit also gets `landed`, when it reached the branch (see landingTimes()).
- * Returns { commits: [[unix, login, added, deleted, landed]], fileChanges: { path: { n, heat, last, authors: { login: n } } } }.
+ * Returns { commits: [[unix, login, added, deleted, landed]], fileChanges: { path: { n, heat, last } } }.
  */
 export function readCommits(branch) {
   const log = git('log', branch, '-M', '--format=%x1e%H%x1f%P%x1f%an%x1f%ae%x1f%at', '--numstat');
@@ -49,10 +49,9 @@ export function readCommits(branch) {
       const changed = /^\d+$/.test(a) ? Number(a) + Number(d) : 0; // binary files show "-"
       add += changed && Number(a);
       del += changed && Number(d);
-      const fc = (fileChanges[file] ||= { n: 0, heat: 0, last: t, authors: {} });
+      const fc = (fileChanges[file] ||= { n: 0, heat: 0, last: t });
       fc.n++;
       fc.heat += decay * Math.log2(1 + changed);
-      fc.authors[login] = (fc.authors[login] || 0) + 1;
     }
     commits.push([t, login, add, del, landed.get(sha)]);
   }
@@ -107,6 +106,24 @@ function landingTimes(branch) {
 const WEIGHTS = { uses: 0.5, heat: 0.3, lines: 0.2 };
 
 /**
+ * { login: lines } of a file at the tip of the branch: who wrote each of its current lines, by `git blame`
+ * (whitespace-only changes ignored, renames of the whole file followed).
+ */
+function lineOwners(branch, file) {
+  const owners = {};
+  let sha = '', name = '';
+  for (const line of git('blame', '--line-porcelain', '-w', branch, '--', file).split('\n')) {
+    if (/^[0-9a-f]{40} /.test(line)) sha = line.slice(0, 40);
+    else if (line.startsWith('author ')) name = line.slice(7);
+    else if (line.startsWith('author-mail ')) {
+      const login = resolve(name, line.slice(13, -1), sha); // "author-mail <email>"
+      owners[login] = (owners[login] || 0) + 1;
+    }
+  }
+  return owners;
+}
+
+/**
  * Usages of each file of the file graph: how many OTHER production files (app/src/main) mention its class
  * (see fileGraph() in files.mjs). Returns (index) => count.
  */
@@ -131,9 +148,10 @@ function percentile(values) {
  * Every Kotlin file of app/src (the file graph of files.mjs) ranked by a score out of 100: each criterion becomes a percentile
  * (robust to extreme values), then score = 50% usages + 30% recent activity (heat) + 20% lines.
  * Percentiles are measured among production files (app/src/main): test files are never used elsewhere and
- * would skew them; tests are still scored, against that same scale.
+ * would skew them; tests are still scored, against that same scale. `authors` are the owners of the file's
+ * current lines (lineOwners()), so the main owner is who wrote most of the code as it is today.
  */
-export function hotspots({ p, l, e }, fileChanges) {
+export function hotspots({ p, l, e }, fileChanges, branch) {
   const usesOf = usageCounter(p, e);
   const files = p.flatMap((f, i) => (fileChanges[f] ? [{ f, fc: fileChanges[f], lines: l[i], uses: usesOf(i) }] : []));
   const production = files.filter((x) => x.f.startsWith('app/src/main/'));
@@ -144,7 +162,7 @@ export function hotspots({ p, l, e }, fileChanges) {
   };
   return files
     .map(({ f, fc, lines, uses }) => ({
-      f, n: fc.n, heat: Math.round(fc.heat * 10) / 10, lines, uses, last: fc.last, authors: ranked(fc.authors),
+      f, n: fc.n, heat: Math.round(fc.heat * 10) / 10, lines, uses, last: fc.last, authors: ranked(lineOwners(branch, f)),
       score: Math.round(WEIGHTS.uses * pct.uses(uses) + WEIGHTS.heat * pct.heat(fc.heat) + WEIGHTS.lines * pct.lines(lines)),
     }))
     .sort((a, b) => b.score - a.score);
