@@ -5,8 +5,6 @@ import path from 'node:path';
 import { SRC, git } from './env.mjs';
 import { resolve } from './people.mjs';
 
-const HOTSPOTS = 40; // number of hotspot files kept in data.json
-
 /** Text of a file of the FestivAR clone (path relative to its root). */
 export const readFile = (file) => fs.readFileSync(path.join(SRC, file), 'utf8');
 /** Number of lines of a text. */
@@ -130,7 +128,7 @@ function percentile(values) {
 }
 
 /**
- * Kotlin files of app/src (the file graph of files.mjs) ranked by a score out of 100: each criterion becomes a percentile
+ * Every Kotlin file of app/src (the file graph of files.mjs) ranked by a score out of 100: each criterion becomes a percentile
  * (robust to extreme values), then score = 50% usages + 30% recent activity (heat) + 20% lines.
  * Percentiles are measured among production files (app/src/main): test files are never used elsewhere and
  * would skew them; tests are still scored, against that same scale.
@@ -149,7 +147,6 @@ export function hotspots({ p, l, e }, fileChanges) {
       f, n: fc.n, heat: Math.round(fc.heat * 10) / 10, lines, uses, last: fc.last, authors: ranked(fc.authors),
       score: Math.round(WEIGHTS.uses * pct.uses(uses) + WEIGHTS.heat * pct.heat(fc.heat) + WEIGHTS.lines * pct.lines(lines)),
     }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, HOTSPOTS);
+    .sort((a, b) => b.score - a.score);
 }
 

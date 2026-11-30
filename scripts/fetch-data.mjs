@@ -42,7 +42,7 @@
 //   navigation       { screens: [route names, AppScreens enum order], edges: [{ from, to, kind: "go"|"back" }],
 //                      bar: { tabs: [[bottom bar tab, route it opens]], on: [routes that show the bottom bar]} }
 //                    (see navigationGraph() in lib/navigation.mjs for how it is read)
-//   hotspots         top 40 Kotlin files of app/src by score, most first (see hotspots() in lib/repo.mjs):
+//   hotspots         every Kotlin file of app/src by score, most first (see hotspots() in lib/repo.mjs):
 //                    [{ f: path, n: commits touching it (merges excluded), heat: recent activity, uses: other production files
 //                       using it, lines, last: unix of its last change, score: 0–100, authors: [{login, n}] (most first) }]
 //
