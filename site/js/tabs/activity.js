@@ -24,10 +24,8 @@ const html = `
   <p class="muted small">Areas: one color per person, stacked, so the top of the pile is the whole team. Click a name in a
     legend to hide that person. Commits and lines are dated by when they were written.</p>
   ${chartCard('Commits per day', 'actCommits', 'by commit date', true)}
-  <div class="grid2">
-    ${chartCard('PRs opened per day', 'actOpened', 'by PR author', true)}
-    ${chartCard('PRs closed per day', 'actClosed', 'merged or not, by PR author', true)}
-  </div>
+  ${chartCard('PRs opened per day', 'actOpened', 'by PR author', true)}
+  ${chartCard('PRs closed per day', 'actClosed', 'merged or not, by PR author', true)}
   ${chartCard('Line comments per day', 'actComments', 'comments on a line of code, in reviews of other people’s PRs', true)}
   ${chartCard('Lines changed per day', 'actLines', 'lines added + lines deleted, every file, by commit date', true)}
   <div class="card">
