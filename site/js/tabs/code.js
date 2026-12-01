@@ -6,12 +6,10 @@
 import { $, $$, esc, plural, sumBy } from '../core/utils.js';
 import { D, P, ago, repoUrl } from '../core/store.js';
 import { avatar, extLink } from '../core/ui.js';
-import { fileLinks, isTest, shownFiles } from '../code/files.js';
+import { OWNER_WARNING, fileLinks, isTest, shownFiles } from '../code/files.js';
 import { fileGraphSvg } from '../code/file-radial.js';
 import { filePanelHtml, fileTreeHtml } from '../code/file-tree.js';
 import { navGraphSvg } from '../code/nav-graph.js';
-
-const OWNER_WARNING = 0.8; // share of the lines above which the file has a bus factor of 1
 
 const state = {
   file: null, // index in D.files.p of the file selected in the graph or the list, or null

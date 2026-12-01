@@ -6,6 +6,9 @@ import { D } from '../core/store.js';
 const COLORS = 10; // number of --cat-<n> tokens
 const pathOf = (i) => D.files.p[i];
 
+/** Share of a file's lines (git blame) above which one person owns it: a bus factor of 1. */
+export const OWNER_WARNING = 0.8;
+
 export const isTest = (f) => /\/(test|androidTest)\//.test(f);
 /** Class name of a file: its name without ".kt". */
 export const fileName = (i) => pathOf(i).split('/').pop().replace(/\.kt$/, '');
