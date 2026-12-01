@@ -340,10 +340,10 @@
  {
   "d": "2026-12-01",
   "prsOpen": 14,
-  "prsDraft": 4,
-  "issuesOpen": 89,
+  "prsDraft": 5,
+  "issuesOpen": 88,
   "issuesUnassigned": 13,
-  "issuesClosed": 349,
+  "issuesClosed": 350,
   "screens": {
    "planned": 1,
    "in-dev": 16,
