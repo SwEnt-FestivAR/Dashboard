@@ -1,30 +1,40 @@
 // Activity tab: what each contributor does, one color per person (see color() in core/store.js), bots left out.
 // Unlike the rest of the site, commits and lines are dated by when they were WRITTEN, not by when their PR was
-// merged, so the charts show when people actually work. It holds fun badges, stacked daily areas (commits, PRs
-// opened and closed, line comments, lines changed), a cumulative race, who wrote today's Kotlin code
-// (git blame), and commit clocks (hours of the day, minutes of the hour, days of the week). Line comments and
-// review badges need the review data.
+// merged, so the charts show when people actually work. It holds fun badges, profile radars, stacked daily areas
+// (commits, PRs opened and closed, line comments, lines changed), a scatter of every commit, a cumulative race
+// with a replay, who wrote today's Kotlin code (git blame), commit clocks (hours of the day, minutes of the hour,
+// days of the week) and a weekday × hour heatmap per person. Line comments, reviews and review badges need the
+// review data. The charts are drawn by activity/charts.js and activity/clocks.js.
 
-import { $, css, fmtShortDate, seg, ts, uniq } from '../core/utils.js';
-import { D, P, color } from '../core/store.js';
-import { card, chart, chartBox, chartCard, chartOptions } from '../core/ui.js';
+import { $, seg, ts, uniq } from '../core/utils.js';
+import { D, P, nameOf } from '../core/store.js';
+import { avatar, card, chartBox, chartCard } from '../core/ui.js';
 import { peerReviews } from '../reviews/stats.js';
 import { dailyByPerson, runningTotals } from '../trends/series.js';
-import { lineSeries } from '../trends/code-charts.js';
+import { commitHeatmap } from '../trends/heatmap.js';
 import { badges, badgesHtml } from '../activity/badges.js';
+import { drawBlame, drawCommitScatter, peopleChart, replayRace } from '../activity/charts.js';
 import { DIALS, clockShares, drawPersonClocks, drawTeamClock, personClocksHtml } from '../activity/clocks.js';
+import { PROFILE_DIAL, profiles } from '../activity/profiles.js';
 
 const state = {
   race: 'commits', // what the race chart adds up: 'commits' or 'lines'
+  raceChart: null, // the race as last drawn, for the replay button
 };
 
 // Clock sections, in page order: [key of DIALS, what is favorite, per what].
 const CLOCKS = [['hour', 'hours', 'hour of the day'], ['minute', 'minutes', 'minute of the hour'], ['day', 'days', 'day of the week']];
 
+const clockSections = CLOCKS.map(([dial, name, of]) => `
+  ${chartCard(`Favorite ${name}, everyone`, `actTeamClock-${dial}`, `share of each person’s commits per ${of}`, true)}
+  ${card(`Favorite ${name}, per person`, `<div class="clocks" id="actClocks-${dial}"></div>`, `share of their commits per ${of}`)}`).join('');
+
 const html = `
-  <div class="card notice" id="actNotice" hidden>Line comments and review badges come from the review data, which needs a
-    token: they only appear on the deployed site.</div>
+  <div class="card notice" id="actNotice" hidden>Line comments, reviews and review badges come from the review data, which
+    needs a token: they only appear on the deployed site.</div>
   ${card('Badges', '<div class="badges" id="actBadges"></div>', 'commits at the time they were written, your local time')}
+  ${card('Profiles', '<div class="clocks" id="actProfiles"></div>',
+    'commits, PRs merged, reviews given, line comments, issues solved and lines changed, each as a % of the team’s best; hover for details')}
   <p class="muted small">Areas: one color per person, stacked, so the top of the pile is the whole team. Click a name in a
     legend to hide that person. Commits and lines are dated by when they were written.</p>
   ${chartCard('Commits per day', 'actCommits', 'by commit date', true)}
@@ -32,53 +42,29 @@ const html = `
   ${chartCard('PRs closed per day', 'actClosed', 'merged or not, by PR author', true)}
   ${chartCard('Line comments per day', 'actComments', 'comments on a line of code, in reviews of other people’s PRs', true)}
   ${chartCard('Lines changed per day', 'actLines', 'lines added + lines deleted, every file, by commit date', true)}
+  ${chartCard('Every commit', 'actScatter', 'one dot per commit: when it was written, and its lines changed (log scale)', true)}
   <div class="card">
     <div class="card-head"><h3>The race</h3>
-      <div class="seg small" id="actRaceSeg"><button class="on" data-race="commits">Commits</button>
-        <button data-race="lines">Lines changed</button></div></div>
-    <p class="muted small explain">Running total since the first day: who is ahead, and who is catching up.</p>
+      <div class="toolbar"><button class="btn" id="actReplay">▶ Replay</button>
+        <div class="seg small" id="actRaceSeg"><button class="on" data-race="commits">Commits</button>
+          <button data-race="lines">Lines changed</button></div></div></div>
+    <p class="muted small explain">Running total since the first day: who is ahead, and who is catching up. Replay it day by day.</p>
     ${chartBox('actRace', true)}
   </div>
   ${chartCard('Who wrote the Kotlin code of today', 'actBlame', 'current lines of every Kotlin file of app/src, by git blame', true)}
-  ${CLOCKS.map(([dial, name, of]) => `
-    ${chartCard(`Favorite ${name}, everyone`, `actTeamClock-${dial}`, `share of each person’s commits per ${of}`, true)}
-    ${card(`Favorite ${name}, per person`, `<div class="clocks" id="actClocks-${dial}"></div>`, `share of their commits per ${of}`)}`).join('')}`;
+  ${clockSections}
+  ${card('When each person commits', '<div class="heatmaps" id="actHeatmaps"></div>', 'commits per weekday and hour, your local time')}`;
 
-/** Draws a stacked area chart of dailyByPerson() rows (or a line chart, unstacked, if `lines`), one series per login. */
-function peopleChart(id, rows, logins, lines = false) {
-  chart(id, {
-    type: 'line',
-    data: {
-      labels: rows.map(([day]) => fmtShortDate(day)),
-      datasets: logins.map((l, i) => ({
-        ...lineSeries(P(l).name, rows.map((r) => r[i + 1]), color(l)), pointRadius: 0, borderWidth: lines ? 2.5 : 1.5,
-        ...(!lines && { backgroundColor: `${color(l)}99`, fill: 'stack' }),
-      })),
-    },
-    options: chartOptions({ legend: true, stacked: !lines }),
-  });
-}
-
-/** Doughnut of the current Kotlin lines per author, summed over the git blame of every file (D.hotspots). */
-function drawBlame() {
-  const lines = {};
-  for (const f of D.hotspots) for (const { login, n } of f.authors) lines[login] = (lines[login] || 0) + n;
-  const rows = Object.entries(lines).sort((a, b) => b[1] - a[1]);
-  chart('actBlame', {
-    type: 'doughnut',
-    data: {
-      labels: rows.map(([l]) => P(l).name),
-      datasets: [{ data: rows.map(([, n]) => n), backgroundColor: rows.map(([l]) => color(l)), borderColor: css('--surface'), borderWidth: 2 }],
-    },
-    options: { maintainAspectRatio: false, cutout: '55%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } } },
-  });
-}
+/** HTML of one weekday × hour heatmap per person. */
+const heatmapsHtml = (commits, logins) => logins.map((l) => `<div class="clock">
+  <div class="clock-head">${avatar(l, 'sm')} ${nameOf(l)}</div>${commitHeatmap(commits.filter((c) => c.a === l), true)}</div>`).join('');
 
 function setup() {
   seg('#actRaceSeg', 'race', (race) => {
     state.race = race;
     render();
   });
+  $('#actReplay').addEventListener('click', () => replayRace(state.raceChart));
 }
 
 function render() {
@@ -93,20 +79,24 @@ function render() {
 
   $('#actNotice').hidden = D.hasToken;
   $('#actBadges').innerHTML = badgesHtml(badges(commits));
+  $('#actProfiles').innerHTML = personClocksHtml(logins, 'actProfile');
+  drawPersonClocks(profiles(commits, logins), 'actProfile', PROFILE_DIAL);
   draw('actCommits', commits.map((c) => [c.t, c.a, 1]));
   draw('actOpened', prs.map((p) => [ts(p.c), p.a, 1]));
   draw('actClosed', prs.filter((p) => p.cl).map((p) => [ts(p.cl), p.a, 1]));
   draw('actComments', D.prs.flatMap(peerReviews).map((r) => [r.t, r.login, r.lc]));
   draw('actLines', lineEvents);
+  drawCommitScatter('actScatter', commits, logins);
   const raceEvents = state.race === 'lines' ? lineEvents : commits.map((c) => [c.t, c.a, 1]);
-  peopleChart('actRace', runningTotals(daily(raceEvents)), logins, true);
-  drawBlame();
+  state.raceChart = peopleChart('actRace', runningTotals(daily(raceEvents)), logins, true);
+  drawBlame('actBlame');
   for (const [dial] of CLOCKS) {
     const shares = clockShares(commits, logins, DIALS[dial]);
     drawTeamClock(`actTeamClock-${dial}`, shares, DIALS[dial]);
     $(`#actClocks-${dial}`).innerHTML = personClocksHtml(logins, `actClock-${dial}`);
     drawPersonClocks(shares, `actClock-${dial}`, DIALS[dial]);
   }
+  $('#actHeatmaps').innerHTML = heatmapsHtml(commits, logins);
 }
 
 export default { id: 'activity', label: 'Activity', html, setup, render };

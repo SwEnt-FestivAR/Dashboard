@@ -3,6 +3,7 @@
 // curves and a commit heatmap derived from data.json (see trends/code-charts.js and trends/heatmap.js).
 
 import { $, css, fmtDate, fmtShortDate, ts } from '../core/utils.js';
+import { D, P } from '../core/store.js';
 import { card, chart, chartCard, chartOptions, kpis } from '../core/ui.js';
 import { STATUSES } from '../screens/units.js';
 import { codeChartsHtml, lineSeries, renderCodeCharts } from '../trends/code-charts.js';
@@ -37,7 +38,7 @@ const delta = (key, pick = (h) => h[key]) => {
 
 async function render() {
   renderCodeCharts(); // from data.json: drawn even before any history exists
-  $('#trendsHeatmap').innerHTML = commitHeatmap();
+  $('#trendsHeatmap').innerHTML = commitHeatmap(D.commits.filter((c) => !P(c.a).bot));
   if (!history) await load();
   const notice = $('#trendsNotice');
   notice.hidden = history.length >= 2;

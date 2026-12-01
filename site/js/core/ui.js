@@ -66,7 +66,8 @@ const charts = {};
 
 /**
  * Creates or recreates a Chart.js chart on <canvas id>. Always use this instead of `new Chart`: it destroys
- * the previous chart on that canvas and applies the current theme's grid and text colors.
+ * the previous chart on that canvas and applies the current theme's grid and text colors. Returns the chart, for
+ * the rare caller that animates it.
  */
 export function chart(id, config) {
   charts[id]?.destroy();
@@ -76,6 +77,7 @@ export function chart(id, config) {
     axis.border = { display: false };
   }
   charts[id] = new Chart(document.getElementById(id), config);
+  return charts[id];
 }
 
 /** Removes the chart on a canvas (e.g. when there is nothing to show). */

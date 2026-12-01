@@ -394,9 +394,14 @@ dialog pre { background: var(--surface2); padding: 12px; border-radius: 10px; fo
 .clock { border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
 .clock-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; }
 .chart-box.clock-box { height: 200px; }
+.heatmaps { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.heatmaps .clock-head { margin-bottom: 6px; }
 
 /* ---------- Trends tab: commit heatmap ---------- */
 .heatmap { width: 100%; border-collapse: separate; border-spacing: 2px; table-layout: fixed; font-size: 11px; }
 .heatmap th { color: var(--muted); font-weight: 500; }
 .heatmap thead th:first-child { width: 34px; }
+.heatmap.small { font-size: 9px; border-spacing: 1px; }
+.heatmap.small thead th:first-child { width: 26px; }
+.heatmap.small td { height: 11px; border-radius: 2px; }
 .heatmap td { height: 22px; border-radius: 4px; background: color-mix(in srgb, var(--accent) calc(var(--k) * 100%), var(--surface2)); }

@@ -59,14 +59,16 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
         ├── trends/
         │   ├── series.js        per-day sums of dated events (whole team or per person) and running totals (pure logic)
         │   ├── code-charts.js   Trends charts drawn from data.json (the git history of the semester, PRs per day)
-        │   └── heatmap.js       commits per weekday × hour, as an HTML table
+        │   └── heatmap.js       commits per weekday × hour, as an HTML table (whole team on Trends, per person on Activity)
         ├── activity/
         │   ├── badges.js        fun titles: picks each winner and builds the cards
         │   ├── badge-commits.js badge definitions about when and how people commit
         │   ├── badge-code.js    badge definitions about today's code (git blame, screen creators, file habits)
         │   ├── badge-prs.js     badge definitions about PRs, reviews and issues
         │   ├── badge-titles.js  badge definitions about PR and issue titles and commit messages
-        │   └── clocks.js        radar charts of commits per hour, minute of the hour or weekday, everyone and per person
+        │   ├── charts.js        Chart.js charts: daily areas, race and its replay, git blame doughnut, every-commit scatter
+        │   ├── profiles.js      per-person profile (6 axes, % of the team's best), drawn as radars (pure logic)
+        │   └── clocks.js        radar charts over a dial: commits per hour, minute or weekday, and the profiles
         ├── week/
         │   └── issues.js        This week: issues per person, unassigned user stories / tasks (+ their Markdown)
         ├── reviews/
@@ -89,7 +91,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
             ├── milestones.js
             ├── code.js          file graph and list + navigation graph + hotspots (data.files, data.navigation, data.hotspots)
             ├── trends.js        curves from history.json (loaded on first display) + the charts of trends/
-            ├── activity.js      per contributor: badges, stacked daily areas, race, git blame doughnut, commit clocks
+            ├── activity.js      per contributor: badges, profiles, daily areas, scatter, race, blame doughnut, clocks, heatmaps
             └── person.js        profile page, hidden from the nav, route #person/<login>
 ```
 
