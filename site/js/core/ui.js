@@ -84,6 +84,9 @@ export function clearChart(id) {
   delete charts[id];
 }
 
+/** Legend of every chart that has one: at the bottom, small round markers. */
+export const LEGEND = { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } };
+
 /**
  * Shared options of the vertical charts: fill the .chart-box height, one tooltip for all series of a column,
  * legend at the bottom (or hidden), y axis from 0 with integer ticks (unless `integers` is false), no
@@ -94,7 +97,7 @@ export function chartOptions({ legend = false, stacked = false, integers = true,
     maintainAspectRatio: false,
     interaction: { mode: 'index', intersect: false },
     plugins: {
-      legend: legend ? { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } : { display: false },
+      legend: legend ? LEGEND : { display: false },
       tooltip,
     },
     scales: {

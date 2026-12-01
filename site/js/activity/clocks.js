@@ -4,7 +4,7 @@
 
 import { css } from '../core/utils.js';
 import { P, color, nameOf } from '../core/store.js';
-import { avatar, chart } from '../core/ui.js';
+import { LEGEND, avatar, chart } from '../core/ui.js';
 
 const range = (n, label) => Array.from({ length: n }, (_, i) => label(i));
 
@@ -33,7 +33,7 @@ export function clockShares(commits, logins, dial) {
 const radarOptions = (legend, small, every) => ({
   maintainAspectRatio: false,
   plugins: {
-    legend: legend ? { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } : { display: false },
+    legend: legend ? LEGEND : { display: false },
     tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${c.raw}% of their commits` } },
   },
   scales: {
