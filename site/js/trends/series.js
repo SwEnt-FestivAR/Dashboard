@@ -32,3 +32,15 @@ export function runningTotals(days) {
     return [day, ...totals];
   });
 }
+
+/**
+ * Per-person daily sums: [[day start, value of logins[0], value of logins[1], …]] from `start` to NOW.
+ * events: [[unix, login, value]]; events of people missing from `logins` are ignored. Starting every chart at
+ * the same `start` keeps their days aligned.
+ */
+export function dailyByPerson(events, logins, start) {
+  const zeros = logins.map(() => 0);
+  const oneHot = events.filter(([, login]) => logins.includes(login))
+    .map(([t, login, value]) => [t, ...logins.map((l) => (l === login ? value : 0))]);
+  return dailySums([[start, ...zeros], ...oneHot]);
+}

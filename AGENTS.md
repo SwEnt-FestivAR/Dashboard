@@ -15,7 +15,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
   - The site is plain HTML, CSS, and native ES modules, plus Chart.js loaded from cdnjs as a global `Chart`.
   - The data script uses only Node built-ins (Node 20+).
   - Keep it that way unless the user explicitly asks otherwise.
-- The site has 9 tabs (Contributors, This week, Screens, Open PRs, Reviews, Milestones, Code, Trends, and the hidden Profile page), a Ctrl+K search, and is built from three JSON files: the generated `data.json`, the hand-edited `status.json` and the daily `history.json` (from the `data` branch).
+- The site has 10 tabs (Contributors, This week, Screens, Open PRs, Reviews, Milestones, Code, Trends, Activity, and the hidden Profile page), a Ctrl+K search, and is built from three JSON files: the generated `data.json`, the hand-edited `status.json` and the daily `history.json` (from the `data` branch).
 
 ## 2. File organization
 
@@ -56,9 +56,12 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
         │   ├── timeline.js      Gantt view of the status periods of each screen (Cards / Timeline toggle)
         │   └── status-dialog.js dialog that builds a status.json entry
         ├── trends/
-        │   ├── series.js        per-day sums of dated events and their running totals (pure logic)
+        │   ├── series.js        per-day sums of dated events (whole team or per person) and running totals (pure logic)
         │   ├── code-charts.js   Trends charts drawn from data.json (the git history of the semester, PRs per day)
         │   └── heatmap.js       commits per weekday × hour, as an HTML table
+        ├── activity/
+        │   ├── badges.js        fun titles (night owl, longest streak…) and their cards
+        │   └── clocks.js        radar charts of commits per hour of the day, everyone and per person
         ├── week/
         │   └── issues.js        This week: issues per person, unassigned user stories / tasks (+ their Markdown)
         ├── reviews/
@@ -81,6 +84,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
             ├── milestones.js
             ├── code.js          file graph and list + navigation graph + hotspots (data.files, data.navigation, data.hotspots)
             ├── trends.js        curves from history.json (loaded on first display) + the charts of trends/
+            ├── activity.js      per contributor: badges, stacked daily areas, race, git blame doughnut, commit clocks
             └── person.js        profile page, hidden from the nav, route #person/<login>
 ```
 
@@ -91,7 +95,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
 ### Dependency direction
 
 ```
-main.js ──> tabs/index.js ──> tabs/*.js ──> screens/*.js, code/*.js, reviews/*.js, trends/*.js, week/*.js ──> core/ui.js ──> core/store.js ──> core/utils.js
+main.js ──> tabs/index.js ──> tabs/*.js ──> screens/*.js, code/*.js, reviews/*.js, trends/*.js, week/*.js, activity/*.js ──> core/ui.js ──> core/store.js ──> core/utils.js
 ```
 
 - Imports only go **left to right** (downwards).
@@ -159,6 +163,7 @@ export default {
 - **Planned screens** (`plannedUnits`) are derived in the browser, in the Screens tab `setup()`, from open issue titles such as "… the X Screen/ViewModel". One is created only when no unit named X exists yet. When a PR creates the file, the real unit replaces it automatically.
 - **Site modules shared with Node**: `scripts/snapshot.mjs` imports `site/js/core/store.js` and `site/js/screens/units.js`, so the history uses exactly the same status rules as the Screens tab. Keep those two modules (and what they import) free of DOM access at import time: touch `document` only inside functions.
 - **Weeks** run from **Friday 12:00 to the next Friday 12:00**, in the viewer's local time (`WEEK_START` in `core/utils.js`). Always group by week with `weekStart(t)` and move between weeks with `addWeeks(t, n)` (never `± 7 * DAY`, which drifts by an hour at daylight-saving changes). The This week tab, the "Approved this week" kanban column, weekly charts, cycle time and the profile calendar all follow this.
+- **Commit dates**: commits and lines count when they reached the default branch (`landed`, their PR merge) everywhere, except in the Activity tab, the commit heatmap of Trends and the badges, which use the time the commit was written (`t`), to show when people actually work.
 - **"Now"** is `NOW` = `data.generatedAt`, never `Date.now()`. Ages and periods are relative to the last data refresh. (Exception: the `since` date written by the status dialog is today's date.)
 
 ## 4. Recipes
