@@ -397,6 +397,14 @@ dialog pre { background: var(--surface2); padding: 12px; border-radius: 10px; fo
 .heatmaps { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
 .heatmaps .clock-head { margin-bottom: 6px; }
 
+/* ---------- Reviews tab: chord diagram ---------- */
+.chord-box { max-width: 720px; margin: 0 auto; }
+.chord { width: 100%; height: auto; display: block; }
+.chord text { fill: var(--text); font-size: 13px; }
+.chord .arc { fill: var(--c); }
+.chord .rib { fill: var(--c); fill-opacity: .45; stroke: var(--c); stroke-opacity: .7; stroke-width: .5; }
+.chord .rib:hover { fill-opacity: .85; }
+
 /* ---------- Trends tab: commit heatmap ---------- */
 .heatmap { width: 100%; border-collapse: separate; border-spacing: 2px; table-layout: fixed; font-size: 11px; }
 .heatmap th { color: var(--muted); font-weight: 500; }

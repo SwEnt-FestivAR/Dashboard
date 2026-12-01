@@ -75,7 +75,8 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
         │   ├── week-lines.js    lines reviewed and merged per person during a week (Open PRs tab)
         │   ├── stats.js         peer reviews, reviewers of a PR, per-person review stats, who-reviews-whom (pure logic)
         │   ├── flow.js          weekly line comments and PR closing times, team-wide averages, PR sizes (pure logic)
-        │   └── tables.js        HTML of the per-person, overall and who-reviews-whom tables
+        │   ├── tables.js        HTML of the per-person, overall and who-reviews-whom tables
+        │   └── chord.js         who-reviews-whom chord diagram (hand-made SVG)
         ├── code/
         │   ├── files.js         Kotlin files of data.files: shown files, folder tree, "uses" links, area colors (pure logic)
         │   ├── file-radial.js   SVG radial tree of those files, with "uses" curves (hand-made layout)
@@ -87,7 +88,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
             ├── week.js
             ├── screens.js
             ├── prs.js
-            ├── reviews.js       per-person review charts and table, weekly charts, overall table, matrix, PR sizes
+            ├── reviews.js       per-person review charts and table, weekly charts, overall table, matrix, chord, PR sizes
             ├── milestones.js
             ├── code.js          file graph and list + navigation graph + hotspots (data.files, data.navigation, data.hotspots)
             ├── trends.js        curves from history.json (loaded on first display) + the charts of trends/

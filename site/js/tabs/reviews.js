@@ -8,6 +8,7 @@ import { card, chart, chartBox, chartOptions, kpis, peopleBarChart } from '../co
 import { reviewerStats } from '../reviews/stats.js';
 import { SIZES, overview, weeklyCloseTimes, weeklyLineComments } from '../reviews/flow.js';
 import { matrixTable, overallTable, personTable } from '../reviews/tables.js';
+import { chordSvg } from '../reviews/chord.js';
 
 /** "S (under 100) · M (under 400) · L (under 1000) · XL (1000 or more)". */
 const sizeLegend = SIZES.map(([s, max], i) => (max === Infinity ? `${s} (${SIZES[i - 1][1]} or more)` : `${s} (under ${max})`)).join(' · ');
@@ -45,7 +46,11 @@ const html = `
   </div>
   ${explained('Who reviews whom', `Each cell is how many PRs of the person in the <b>column</b> were reviewed by the person in the
     <b>row</b>; darker means more. An empty row is someone who never reviews; an empty column, someone never reviewed.`,
-    '<div class="matrix-box" id="reviewMatrix"></div>')}`;
+    '<div class="matrix-box" id="reviewMatrix"></div>')}
+  ${explained('Who reviews whom, as a circle', `The same reviews as the table above. Each person is an arc, as long as the PRs
+    they reviewed plus their own PRs reviewed by others. A ribbon joins two people, as wide as the PRs they reviewed for
+    each other, in the color of the one who reviewed more. Hover a ribbon or an arc for the numbers.`,
+    '<div class="chord-box" id="reviewChord"></div>')}`;
 
 const hasReviews = () => D.prs.some((p) => p.rv);
 const hours = (sec) => Math.round(sec / 360) / 10; // one decimal, so 20 minutes shows as 0.3 h, not 0
@@ -70,6 +75,7 @@ function render() {
   $('#reviewPeople').innerHTML = personTable(stats.filter((s) => s.reviews || s.ownCycle != null));
   $('#reviewOverall').innerHTML = overallTable(o);
   $('#reviewMatrix').innerHTML = matrixTable(stats.map((s) => s.login));
+  $('#reviewChord').innerHTML = chordSvg(stats.map((s) => s.login));
   const sizeColors = ['--ok', '--info', '--warn', '--bad'].map(css); // S → XL, green to red
   chart('sizeChart', {
     type: 'bar',
