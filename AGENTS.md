@@ -66,7 +66,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
         │   ├── badge-code.js    badge definitions about today's code (git blame, screen creators, file habits)
         │   ├── badge-prs.js     badge definitions about PRs, reviews and issues
         │   ├── badge-titles.js  badge definitions about PR and issue titles and commit messages
-        │   └── clocks.js        radar charts of commits per hour of the day, everyone and per person
+        │   └── clocks.js        radar charts of commits per hour, minute of the hour or weekday, everyone and per person
         ├── week/
         │   └── issues.js        This week: issues per person, unassigned user stories / tasks (+ their Markdown)
         ├── reviews/

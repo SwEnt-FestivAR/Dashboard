@@ -2,7 +2,8 @@
 // Unlike the rest of the site, commits and lines are dated by when they were WRITTEN, not by when their PR was
 // merged, so the charts show when people actually work. It holds fun badges, stacked daily areas (commits, PRs
 // opened and closed, line comments, lines changed), a cumulative race, who wrote today's Kotlin code
-// (git blame), and commit clocks (hours of the day). Line comments and review badges need the review data.
+// (git blame), and commit clocks (hours of the day, minutes of the hour, days of the week). Line comments and
+// review badges need the review data.
 
 import { $, css, fmtShortDate, seg, ts, uniq } from '../core/utils.js';
 import { D, P, color } from '../core/store.js';
@@ -11,11 +12,14 @@ import { peerReviews } from '../reviews/stats.js';
 import { dailyByPerson, runningTotals } from '../trends/series.js';
 import { lineSeries } from '../trends/code-charts.js';
 import { badges, badgesHtml } from '../activity/badges.js';
-import { drawPersonClocks, drawTeamClock, hourShares, personClocksHtml } from '../activity/clocks.js';
+import { DIALS, clockShares, drawPersonClocks, drawTeamClock, personClocksHtml } from '../activity/clocks.js';
 
 const state = {
   race: 'commits', // what the race chart adds up: 'commits' or 'lines'
 };
+
+// Clock sections, in page order: [key of DIALS, what is favorite, per what].
+const CLOCKS = [['hour', 'hours', 'hour of the day'], ['minute', 'minutes', 'minute of the hour'], ['day', 'days', 'day of the week']];
 
 const html = `
   <div class="card notice" id="actNotice" hidden>Line comments and review badges come from the review data, which needs a
@@ -35,11 +39,10 @@ const html = `
     <p class="muted small explain">Running total since the first day: who is ahead, and who is catching up.</p>
     ${chartBox('actRace', true)}
   </div>
-  <div class="grid2">
-    ${chartCard('Who wrote the Kotlin code of today', 'actBlame', 'current lines of every Kotlin file of app/src, by git blame', true)}
-    ${chartCard('Favorite hours, everyone', 'actTeamClock', 'share of each person’s commits per hour of the day', true)}
-  </div>
-  ${card('Favorite hours, per person', '<div class="clocks" id="actClocks"></div>', 'share of their commits per hour of the day')}`;
+  ${chartCard('Who wrote the Kotlin code of today', 'actBlame', 'current lines of every Kotlin file of app/src, by git blame', true)}
+  ${CLOCKS.map(([dial, name, of]) => `
+    ${chartCard(`Favorite ${name}, everyone`, `actTeamClock-${dial}`, `share of each person’s commits per ${of}`, true)}
+    ${card(`Favorite ${name}, per person`, `<div class="clocks" id="actClocks-${dial}"></div>`, `share of their commits per ${of}`)}`).join('')}`;
 
 /** Draws a stacked area chart of dailyByPerson() rows (or a line chart, unstacked, if `lines`), one series per login. */
 function peopleChart(id, rows, logins, lines = false) {
@@ -98,10 +101,12 @@ function render() {
   const raceEvents = state.race === 'lines' ? lineEvents : commits.map((c) => [c.t, c.a, 1]);
   peopleChart('actRace', runningTotals(daily(raceEvents)), logins, true);
   drawBlame();
-  const shares = hourShares(commits, logins);
-  drawTeamClock('actTeamClock', shares);
-  $('#actClocks').innerHTML = personClocksHtml(logins, 'actClock');
-  drawPersonClocks(shares, 'actClock');
+  for (const [dial] of CLOCKS) {
+    const shares = clockShares(commits, logins, DIALS[dial]);
+    drawTeamClock(`actTeamClock-${dial}`, shares, DIALS[dial]);
+    $(`#actClocks-${dial}`).innerHTML = personClocksHtml(logins, `actClock-${dial}`);
+    drawPersonClocks(shares, `actClock-${dial}`, DIALS[dial]);
+  }
 }
 
 export default { id: 'activity', label: 'Activity', html, setup, render };

@@ -1,26 +1,36 @@
-// Commit clocks of the Activity tab: radar charts over the 24 hours of the day, from the time each commit was
-// written (viewer's local time). Values are shares of each person's own commits, so people who commit a lot
-// and people who commit little can be compared.
+// Commit clocks of the Activity tab: radar charts over a dial (the 24 hours of the day, the 60 minutes of the
+// hour, or the 7 days of the week), from the time each commit was written (viewer's local time). Values are
+// shares of each person's own commits, so people who commit a lot and people who commit little can be compared.
 
 import { css } from '../core/utils.js';
 import { P, color, nameOf } from '../core/store.js';
 import { avatar, chart } from '../core/ui.js';
 
-const HOURS = Array.from({ length: 24 }, (_, h) => `${h}h`);
+const range = (n, label) => Array.from({ length: n }, (_, i) => label(i));
 
-/** { login: [share (%) of their commits written in hour 0, 1, … 23] }. */
-export function hourShares(commits, logins) {
-  const out = Object.fromEntries(logins.map((l) => [l, Array(24).fill(0)]));
-  for (const c of commits) if (out[c.a]) out[c.a][new Date(c.t * 1000).getHours()]++;
+/**
+ * The dials: labels around the clock, the slot of a commit date, and every how many labels are shown on the big
+ * (team) clock and on the small (per person) ones.
+ */
+export const DIALS = {
+  hour: { labels: range(24, (h) => `${h}h`), slot: (d) => d.getHours(), big: 1, small: 3 },
+  minute: { labels: range(60, (m) => `:${String(m).padStart(2, '0')}`), slot: (d) => d.getMinutes(), big: 5, small: 15 },
+  day: { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], slot: (d) => (d.getDay() + 6) % 7, big: 1, small: 1 },
+};
+
+/** { login: [share (%) of their commits in each slot of the dial] }. */
+export function clockShares(commits, logins, dial) {
+  const out = Object.fromEntries(logins.map((l) => [l, Array(dial.labels.length).fill(0)]));
+  for (const c of commits) if (out[c.a]) out[c.a][dial.slot(new Date(c.t * 1000))]++;
   for (const counts of Object.values(out)) {
     const total = counts.reduce((a, b) => a + b, 0) || 1;
-    counts.forEach((n, h) => (counts[h] = Math.round((n / total) * 1000) / 10));
+    counts.forEach((n, i) => (counts[i] = Math.round((n / total) * 1000) / 10));
   }
   return out;
 }
 
-/** Radar options: hour labels around (every 3 hours when `small`), no tick numbers, theme colors. */
-const radarOptions = (legend, small) => ({
+/** Radar options: the dial labels around (one every `every`), a legend on the team clock, no tick numbers. */
+const radarOptions = (legend, small, every) => ({
   maintainAspectRatio: false,
   plugins: {
     legend: legend ? { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } : { display: false },
@@ -29,7 +39,7 @@ const radarOptions = (legend, small) => ({
   scales: {
     r: {
       beginAtZero: true, ticks: { display: false }, angleLines: { color: css('--border') },
-      pointLabels: { font: { size: small ? 9 : 11 }, callback: (label, i) => (small && i % 3 ? '' : label) },
+      pointLabels: { font: { size: small ? 9 : 11 }, callback: (label, i) => (i % every ? '' : label) },
     },
   },
 });
@@ -41,11 +51,11 @@ const dataset = (login, values) => ({
 });
 
 /** Everyone on one clock. */
-export function drawTeamClock(id, shares) {
+export function drawTeamClock(id, shares, dial) {
   chart(id, {
     type: 'radar',
-    data: { labels: HOURS, datasets: Object.entries(shares).map(([login, values]) => dataset(login, values)) },
-    options: radarOptions(true, false),
+    data: { labels: dial.labels, datasets: Object.entries(shares).map(([login, values]) => dataset(login, values)) },
+    options: radarOptions(true, false, dial.big),
   });
 }
 
@@ -55,9 +65,8 @@ export const personClocksHtml = (logins, prefix) => logins.map((l, i) => `<div c
   <div class="chart-box clock-box"><canvas id="${prefix}-${i}"></canvas></div></div>`).join('');
 
 /** Draws the clocks of personClocksHtml(). */
-export function drawPersonClocks(shares, prefix) {
+export function drawPersonClocks(shares, prefix, dial) {
   Object.entries(shares).forEach(([login, values], i) => chart(`${prefix}-${i}`, {
-    type: 'radar', data: { labels: HOURS, datasets: [dataset(login, values)] }, options: radarOptions(false, true),
+    type: 'radar', data: { labels: dial.labels, datasets: [dataset(login, values)] }, options: radarOptions(false, true, dial.small),
   }));
 }
-
