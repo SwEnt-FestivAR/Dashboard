@@ -2,7 +2,8 @@
 // Read-only: it only reads a local clone of FestivAR (git) and the GitHub API.
 // This file documents the output and orchestrates; the work is done by the modules of scripts/lib/:
 //   env.mjs (configuration, git helper) · people.mjs (identities) · github.mjs (REST + GraphQL)
-//   repo.mjs (commits, hotspots) · files.mjs (file graph) · navigation.mjs (navigation graph) · screens.mjs (screen units)
+//   repo.mjs (commits, hotspots) · habits.mjs (file habits per person) · files.mjs (file graph)
+//   navigation.mjs (navigation graph) · screens.mjs (screen units)
 //
 // Env:
 //   FESTIVAR_DIR  path to a full clone of FestivAR, with all its branches (default: ./festivar)
@@ -28,7 +29,7 @@
 //                       rq: [[requested reviewer, unix of the request]],
 //                       rdy: unix when a PR opened as a draft was first marked ready for review (absent if never a draft) }]
 //                    add, del, rv, rq and rdy only exist when hasToken (they come from GraphQL, see prReviews() in lib/github.mjs)
-//   issues           [{ n, title, s, r: state_reason, c: created, cl: closed, as: [assignees], ms: milestone title,
+//   issues           [{ n, title, s, r: state_reason, c: created, cl: closed, by: who opened it, as: [assignees], ms: milestone title,
 //                       labels: [{name, color}] }]
 //   openPRs          [{ n, title, a, d, c, u: updated, branch, reviewers: [login], review: "none"|"commented"|"changes"|"approved"|null,
 //                       ci: "success"|"failure"|"pending"|"none"|null, files: [{f, s, add, del}], screens: ["feature/Key"] }]
@@ -49,6 +50,11 @@
 //
 //   files            every Kotlin file of app/src: { p: [paths], l: [lines], e: [[i, j]] }, where i, j are indexes in p and
 //                    the edge means "file i mentions the class of file j" (see fileGraph() in lib/files.mjs)
+//   fx               per-person habits (files, commit messages, composables), for the Activity badges (see fileHabits() in lib/habits.mjs):
+//                    { login: { n: file changes, old: changes to a file untouched for 30+ days, mv: files renamed or moved,
+//                       prod, test: changes in app/src/main and in the test folders, dirs: distinct folders touched,
+//                       top: changes in their most touched folder, rm: files deleted, msg: mean commit message length,
+//                       oops: commit messages with "oops", "typo", "wip"…, cmp: @Composable functions written (git blame) } }
 //   kt               [[unix, production files added, test files added, production lines added, test lines added]] per PR merge
 //                    (or direct push) that changed the Kotlin files of app/src, oldest first; negative = removed
 //                    (see kotlinChanges() in lib/files.mjs)
@@ -66,7 +72,8 @@ import { fromApiUser, learnFromApiCommits, people } from './lib/people.mjs';
 import { api, apiCalls, openPRDetails, prReviews } from './lib/github.mjs';
 import { fileGraph, kotlinChanges } from './lib/files.mjs';
 import { navigationGraph } from './lib/navigation.mjs';
-import { hotspots, readCommits } from './lib/repo.mjs';
+import { fileHabits } from './lib/habits.mjs';
+import { composableAuthors, hotspots, readCommits } from './lib/repo.mjs';
 import { buildUnits } from './lib/screens.mjs';
 
 async function main() {
@@ -81,14 +88,14 @@ async function main() {
   ]);
   learnFromApiCommits(apiCommits); // must run before anything resolves git authors
 
-  const { commits, fileChanges } = readCommits(branch);
+  const { commits, fileChanges, changes } = readCommits(branch);
   const reviews = TOKEN ? await prReviews() : {};
   const prs = pulls.map((p) => ({
     n: p.number, title: p.title, a: fromApiUser(p.user), s: p.state, d: !!p.draft, c: p.created_at, m: p.merged_at, cl: p.closed_at,
     ...reviews[p.number],
   }));
   const issues = issuesRaw.filter((i) => !i.pull_request).map((i) => ({ // the issues endpoint also returns PRs
-    n: i.number, title: i.title, s: i.state, r: i.state_reason, c: i.created_at, cl: i.closed_at,
+    n: i.number, title: i.title, s: i.state, r: i.state_reason, c: i.created_at, cl: i.closed_at, by: fromApiUser(i.user),
     as: (i.assignees || []).map(fromApiUser), ms: i.milestone?.title || null,
     labels: (i.labels || []).map((l) => ({ name: l.name, color: l.color })),
   }));
@@ -105,6 +112,7 @@ async function main() {
     hotspots: hotspots(files, fileChanges, branch),
     files,
     kt: kotlinChanges(branch),
+    fx: fileHabits(branch, changes, composableAuthors(branch, files.p)),
   };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(data));

@@ -33,7 +33,8 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
 │   │   ├── env.mjs              configuration (env vars) + git helper on the clone
 │   │   ├── people.mjs           identities: git name/email -> GitHub login (resolve)
 │   │   ├── github.mjs           REST (paginated, cached) + GraphQL reviews, open PR details; retries 5xx errors
-│   │   ├── repo.mjs             commits, hotspots with their line owners (from git log, git blame and files)
+│   │   ├── repo.mjs             commits, hotspots with their line owners, composables per author (git log, git blame, files)
+│   │   ├── habits.mjs           per-person habits for the Activity badges (files, deletions, commit messages, composables)
 │   │   ├── files.mjs            file graph: every Kotlin file and which files it uses; Kotlin files and lines added per PR merge
 │   │   ├── navigation.mjs       navigation graph and bottom bar (from the NavGraph, Navigator and BottomBar files)
 │   │   └── screens.mjs          screen units from main, open PRs and all branches, with tests

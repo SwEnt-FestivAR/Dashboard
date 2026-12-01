@@ -22,13 +22,16 @@ const HALF_LIFE_DAYS = 14; // a change counts half as much after two weeks (two 
  * age is measured from the newest commit (so the score does not depend on when the script runs).
  * Renames are followed: changes made under an older path count for the file's current path (see renamedPath()).
  * Each commit also gets `landed`, when it reached the branch (see landingTimes()).
- * Returns { commits: [[unix, login, added, deleted, landed]], fileChanges: { path: { n, heat, last } } }.
+ * `changes` lists every file change, newest first, for fileHabits() in lib/habits.mjs.
+ * Returns { commits: [[unix, login, added, deleted, landed]], fileChanges: { path: { n, heat, last } },
+ *           changes: [[unix, login, current path of the file, renamed or moved in this commit]] }.
  */
 export function readCommits(branch) {
   const log = git('log', branch, '-M', '--format=%x1e%H%x1f%P%x1f%an%x1f%ae%x1f%at', '--numstat');
   const landed = landingTimes(branch);
   const commits = [];
   const fileChanges = {};
+  const changes = [];
   const current = {}; // older path -> path it has now, filled while walking back in time
   let newest = null;
   for (const chunk of log.split('\x1e').slice(1)) {
@@ -52,10 +55,11 @@ export function readCommits(branch) {
       const fc = (fileChanges[file] ||= { n: 0, heat: 0, last: t });
       fc.n++;
       fc.heat += decay * Math.log2(1 + changed);
+      changes.push([t, login, file, from !== to]);
     }
     commits.push([t, login, add, del, landed.get(sha)]);
   }
-  return { commits, fileChanges };
+  return { commits, fileChanges, changes };
 }
 
 /**
@@ -105,22 +109,42 @@ function landingTimes(branch) {
 // it changes lately, then its size.
 const WEIGHTS = { uses: 0.5, heat: 0.3, lines: 0.2 };
 
+const blames = new Map(); // file -> blameLines(), so each file is blamed once per run
+
 /**
- * { login: lines } of a file at the tip of the branch: who wrote each of its current lines, by `git blame`
- * (whitespace-only changes ignored, renames of the whole file followed).
+ * Current lines of a file at the tip of the branch with who wrote each one, by `git blame` (whitespace-only
+ * changes ignored, renames of the whole file followed): [{ login, text }].
  */
-function lineOwners(branch, file) {
-  const owners = {};
-  let sha = '', name = '';
+function blameLines(branch, file) {
+  if (blames.has(file)) return blames.get(file);
+  const out = [];
+  let sha = '', name = '', login = '';
   for (const line of git('blame', '--line-porcelain', '-w', branch, '--', file).split('\n')) {
     if (/^[0-9a-f]{40} /.test(line)) sha = line.slice(0, 40);
     else if (line.startsWith('author ')) name = line.slice(7);
-    else if (line.startsWith('author-mail ')) {
-      const login = resolve(name, line.slice(13, -1), sha); // "author-mail <email>"
-      owners[login] = (owners[login] || 0) + 1;
+    else if (line.startsWith('author-mail ')) login = resolve(name, line.slice(13, -1), sha); // "author-mail <email>"
+    else if (line.startsWith('\t')) out.push({ login, text: line.slice(1) });
+  }
+  blames.set(file, out);
+  return out;
+}
+
+/** { login: lines } of a file at the tip of the branch: who wrote each of its current lines (blameLines()). */
+function lineOwners(branch, file) {
+  const owners = {};
+  for (const { login } of blameLines(branch, file)) owners[login] = (owners[login] || 0) + 1;
+  return owners;
+}
+
+/** { login: @Composable functions they wrote } in the files: lines starting with the annotation, by git blame. */
+export function composableAuthors(branch, files) {
+  const out = {};
+  for (const file of files) {
+    for (const { login, text } of blameLines(branch, file)) {
+      if (text.trim().startsWith('@Composable')) out[login] = (out[login] || 0) + 1;
     }
   }
-  return owners;
+  return out;
 }
 
 /**
