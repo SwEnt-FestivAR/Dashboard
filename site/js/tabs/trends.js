@@ -1,11 +1,12 @@
 // Trends tab: curves over the semester from history.json, the daily snapshots that the workflow keeps on
 // the `data` branch (see scripts/snapshot.mjs), loaded the first time the tab is shown; plus team-wide daily
-// curves derived from data.json (see trends/code-charts.js).
+// curves and a commit heatmap derived from data.json (see trends/code-charts.js and trends/heatmap.js).
 
 import { $, css, fmtDate, fmtShortDate, ts } from '../core/utils.js';
-import { chart, chartCard, chartOptions, kpis } from '../core/ui.js';
+import { card, chart, chartCard, chartOptions, kpis } from '../core/ui.js';
 import { STATUSES } from '../screens/units.js';
 import { codeChartsHtml, lineSeries, renderCodeCharts } from '../trends/code-charts.js';
+import { commitHeatmap } from '../trends/heatmap.js';
 
 let history = null; // null = not loaded yet, [] = missing or empty
 
@@ -14,7 +15,9 @@ const html = `
   <div class="kpis" id="trendsKpis"></div>
   ${chartCard('Open PRs and issues', 'flowChart', 'one point per day', true)}
   ${chartCard('Screens per status', 'screensChart', '', true)}
-  ${codeChartsHtml}`;
+  ${codeChartsHtml}
+  ${card('When the team commits', '<div class="matrix-box" id="trendsHeatmap"></div>',
+    'commits per weekday and hour, at the time they were written (your local time)')}`;
 
 async function load() {
   try {
@@ -34,6 +37,7 @@ const delta = (key, pick = (h) => h[key]) => {
 
 async function render() {
   renderCodeCharts(); // from data.json: drawn even before any history exists
+  $('#trendsHeatmap').innerHTML = commitHeatmap();
   if (!history) await load();
   const notice = $('#trendsNotice');
   notice.hidden = history.length >= 2;

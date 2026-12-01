@@ -57,7 +57,8 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
         │   └── status-dialog.js dialog that builds a status.json entry
         ├── trends/
         │   ├── series.js        per-day sums of dated events and their running totals (pure logic)
-        │   └── code-charts.js   Trends charts drawn from data.json (the git history of the semester)
+        │   ├── code-charts.js   Trends charts drawn from data.json (the git history of the semester, PRs per day)
+        │   └── heatmap.js       commits per weekday × hour, as an HTML table
         ├── week/
         │   └── issues.js        This week: issues per person, unassigned user stories / tasks (+ their Markdown)
         ├── reviews/
