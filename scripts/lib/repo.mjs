@@ -23,7 +23,7 @@ const HALF_LIFE_DAYS = 14; // a change counts half as much after two weeks (two 
  * Renames are followed: changes made under an older path count for the file's current path (see renamedPath()).
  * Each commit also gets `landed`, when it reached the branch (see landingTimes()).
  * `changes` lists every file change, newest first, for fileHabits() in lib/habits.mjs.
- * Returns { commits: [[unix, login, added, deleted, landed]], fileChanges: { path: { n, heat, last } },
+ * Returns { commits: [[unix, login, added, deleted, landed, files touched]], fileChanges: { path: { n, heat, last } },
  *           changes: [[unix, login, current path of the file, renamed or moved in this commit]] }.
  */
 export function readCommits(branch) {
@@ -42,7 +42,7 @@ export function readCommits(branch) {
     newest ??= t; // git log lists the newest commit first
     const decay = 0.5 ** ((newest - t) / 86400 / HALF_LIFE_DAYS);
     const login = resolve(name, email, sha);
-    let add = 0, del = 0;
+    let add = 0, del = 0, files = 0;
     for (const line of stats) {
       const [a, d, entry] = line.split('\t');
       if (!entry) continue;
@@ -50,6 +50,7 @@ export function readCommits(branch) {
       const file = current[to] || to;
       if (from !== to) current[from] = file;
       const changed = /^\d+$/.test(a) ? Number(a) + Number(d) : 0; // binary files show "-"
+      files++;
       add += changed && Number(a);
       del += changed && Number(d);
       const fc = (fileChanges[file] ||= { n: 0, heat: 0, last: t });
@@ -57,7 +58,7 @@ export function readCommits(branch) {
       fc.heat += decay * Math.log2(1 + changed);
       changes.push([t, login, file, from !== to]);
     }
-    commits.push([t, login, add, del, landed.get(sha)]);
+    commits.push([t, login, add, del, landed.get(sha), files]);
   }
   return { commits, fileChanges, changes };
 }

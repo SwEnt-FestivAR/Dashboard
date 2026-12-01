@@ -1,7 +1,7 @@
 // Activity tab: what each contributor does, one color per person (see color() in core/store.js), bots left out.
 // Unlike the rest of the site, commits and lines are dated by when they were WRITTEN, not by when their PR was
 // merged, so the charts show when people actually work. It holds fun badges, profile radars, stacked daily areas
-// (commits, PRs opened and closed, line comments, lines changed), a scatter of every commit, a cumulative race
+// (commits, PRs opened and closed, line comments, lines changed), scatters of every commit, a cumulative race
 // with a replay, who wrote today's Kotlin code (git blame), commit clocks (hours of the day, minutes of the hour,
 // days of the week) and a weekday × hour heatmap per person. Line comments, reviews and review badges need the
 // review data. The charts are drawn by activity/charts.js and activity/clocks.js.
@@ -13,7 +13,7 @@ import { peerReviews } from '../reviews/stats.js';
 import { dailyByPerson, runningTotals } from '../trends/series.js';
 import { commitHeatmap } from '../trends/heatmap.js';
 import { badges, badgesHtml } from '../activity/badges.js';
-import { drawBlame, drawCommitScatter, peopleChart, replayRace } from '../activity/charts.js';
+import { drawBlame, drawCommitScatter, drawCommitSizes, peopleChart, replayRace } from '../activity/charts.js';
 import { DIALS, clockShares, drawPersonClocks, drawTeamClock, personClocksHtml } from '../activity/clocks.js';
 import { PROFILE_DIAL, profiles } from '../activity/profiles.js';
 
@@ -43,6 +43,7 @@ const html = `
   ${chartCard('Line comments per day', 'actComments', 'comments on a line of code, in reviews of other people’s PRs', true)}
   ${chartCard('Lines changed per day', 'actLines', 'lines added + lines deleted, every file, by commit date', true)}
   ${chartCard('Every commit', 'actScatter', 'one dot per commit: when it was written, and its lines changed (log scale)', true)}
+  ${chartCard('Lines vs files', 'actSizes', 'one dot per commit: files touched and lines changed (both log scale)', true)}
   <div class="card">
     <div class="card-head"><h3>The race</h3>
       <div class="toolbar"><button class="btn" id="actReplay">▶ Replay</button>
@@ -87,6 +88,7 @@ function render() {
   draw('actComments', D.prs.flatMap(peerReviews).map((r) => [r.t, r.login, r.lc]));
   draw('actLines', lineEvents);
   drawCommitScatter('actScatter', commits, logins);
+  drawCommitSizes('actSizes', commits, logins);
   const raceEvents = state.race === 'lines' ? lineEvents : commits.map((c) => [c.t, c.a, 1]);
   state.raceChart = peopleChart('actRace', runningTotals(daily(raceEvents)), logins, true);
   drawBlame('actBlame');

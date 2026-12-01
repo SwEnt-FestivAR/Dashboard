@@ -1,7 +1,8 @@
 // Chart.js charts of the Activity tab, one color per person (color() in core/store.js): stacked daily areas and
-// the race (with its day-by-day replay), the git blame doughnut, and the scatter of every commit.
+// the race (with its day-by-day replay), the git blame doughnut, and the scatters of every commit (over time, and
+// lines changed vs files touched).
 
-import { css, fmtNum, fmtShortDate, fmtWeekDay } from '../core/utils.js';
+import { css, fmtNum, fmtShortDate, fmtWeekDay, plural } from '../core/utils.js';
 import { D, NOW, P, color } from '../core/store.js';
 import { LEGEND, chart, chartOptions } from '../core/ui.js';
 import { lineSeries } from '../trends/code-charts.js';
@@ -63,29 +64,44 @@ export function drawBlame(id) {
 }
 
 /**
- * Scatter of every commit: x = when it was written (from the first commit to NOW), y = lines changed (added + deleted, log scale, at least 1 so
- * empty commits still show), one color per author.
+ * Scatter of the commits, one dot each, one color per author: x from `point.x(c)`, on the `x` axis options, and
+ * y = lines changed (added + deleted, log scale, at least 1 so empty commits still show). `tip(c)` ends the tooltip.
  */
-export function drawCommitScatter(id, commits, logins) {
+function commitScatter(id, commits, logins, { x, axis, tip }) {
+  const lines = (c) => Math.max(1, c.add + c.del);
   chart(id, {
     type: 'scatter',
     data: {
       datasets: logins.map((l) => ({
         label: P(l).name, backgroundColor: `${color(l)}aa`, borderColor: color(l), pointRadius: 2.5, pointHoverRadius: 5,
-        data: commits.filter((c) => c.a === l).map((c) => ({ x: c.t, y: Math.max(1, c.add + c.del) })),
+        data: commits.filter((c) => c.a === l).map((c) => ({ x: x(c), y: lines(c), c })),
       })),
     },
     options: {
       maintainAspectRatio: false,
       plugins: {
         legend: LEGEND,
-        tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmtNum(c.raw.y)} lines, ${fmtWeekDay(c.raw.x)}` } },
+        tooltip: { callbacks: { label: (p) => `${p.dataset.label}: ${fmtNum(p.raw.y)} lines, ${tip(p.raw.c)}` } },
       },
-      scales: {
-        x: { type: 'linear', min: Math.min(...commits.map((c) => c.t)), max: NOW, grid: { display: false },
-          ticks: { maxTicksLimit: 10, callback: (t) => fmtShortDate(t) } },
-        y: { type: 'logarithmic', title: { display: true, text: 'lines changed' } },
-      },
+      scales: { x: { grid: { display: false }, ...axis }, y: { type: 'logarithmic', title: { display: true, text: 'lines changed' } } },
     },
+  });
+}
+
+/** Every commit by when it was written (from the first commit to NOW) and its lines changed. */
+export function drawCommitScatter(id, commits, logins) {
+  commitScatter(id, commits, logins, {
+    x: (c) => c.t,
+    axis: { type: 'linear', min: Math.min(...commits.map((c) => c.t)), max: NOW, ticks: { maxTicksLimit: 10, callback: fmtShortDate } },
+    tip: (c) => fmtWeekDay(c.t),
+  });
+}
+
+/** Every commit by the files it touched (log scale, at least 1) and its lines changed: wide or deep commits. */
+export function drawCommitSizes(id, commits, logins) {
+  commitScatter(id, commits, logins, {
+    x: (c) => Math.max(1, c.files),
+    axis: { type: 'logarithmic', title: { display: true, text: 'files touched' } },
+    tip: (c) => plural(c.files, 'file'),
   });
 }
