@@ -1,19 +1,28 @@
 // Open PRs tab: KPIs and a kanban of open PRs. The last column holds the PRs approved during the current
 // week (Friday 12:00 → Friday 12:00), merged ones included; older approvals go back to "Needs review".
 // The review columns need review data, which only exists when the fetch had a token (D.hasToken).
-// Above the kanban, a "who can review" card lists who is not a reviewer of a PR still in review.
+// Above the kanban, a "who can review" card lists who is not a reviewer of a PR still in review, and a foldable
+// card shows the lines each person reviewed, and got merged, this week.
 
 import { $, DAY, addWeeks, countBy, esc, fmtWeekDay, plural, sumBy, ts, uniq, weekStart } from '../core/utils.js';
 import { D, NOW, P, ago, nameOf } from '../core/store.js';
-import { avatar, card, fillPeopleSelect, kpis, linesHtml, prLink } from '../core/ui.js';
+import { avatar, fillPeopleSelect, kpis, linesHtml, prLink } from '../core/ui.js';
 import { approvalTimes, reviewersOf } from '../reviews/stats.js';
+import { mergedLines, reviewedLines } from '../reviews/week-lines.js';
 
 const STALE_DAYS = 3;
 
 const html = `
   <div class="kpis" id="prKpis"></div>
-  ${card('Who can review', '<div class="review-load" id="prLoad"></div>',
-    'free = not a reviewer of a PR waiting for review or with changes requested (drafts not counted)')}
+  <div class="card review-card">
+    <div class="card-head"><h3>👀 Who can review?</h3>
+      <span class="muted small">free = not a reviewer of a PR waiting for review or with changes requested (drafts not counted)</span></div>
+    <div class="review-load" id="prLoad"></div>
+  </div>
+  <details class="card week-lines" open>
+    <summary class="card-head"><h3>Reviewed and merged this week</h3><span class="muted small" id="prWeekSince"></span></summary>
+    <div class="review-load" id="prWeek"></div>
+  </details>
   <div class="toolbar">
     <select id="prAuthor"><option value="">All authors</option></select>
     <select id="prReviewer"><option value="">All reviewers</option></select>
@@ -42,6 +51,24 @@ function approvedThisWeek() {
     .sort((a, b) => b.approvedAt - a.approvedAt);
 }
 
+/** A person as a big pill linking to their profile, with a line under the name (HTML). */
+const tile = (login, hint) => `<a class="rl-person" href="#person/${encodeURIComponent(login)}">${avatar(login)}
+  <span><b>${nameOf(login)}</b><span class="muted small">${hint}</span></span></a>`;
+
+/** A titled group of tiles with their count; cls is a pill color (ok, warn, info). */
+const group = (cls, title, tiles) => `<div class="rl-group ${cls}">
+  <div class="rl-title">${title} <span class="pill ${cls}">${tiles.length}</span></div>
+  <div class="rl-people">${tiles.join('') || '<span class="muted">nobody</span>'}</div></div>`;
+
+/** Lines of the PRs each person reviewed, and of their own PRs merged, during the current week. */
+function weekLines() {
+  if (!D.hasToken) return '<p class="muted small">PR sizes and reviews need the review data of the deployed site.</p>';
+  const from = weekStart(NOW), to = addWeeks(from, 1);
+  const tiles = (rows) => rows.map((r) => tile(r.login, `${plural(r.n, 'PR')} · ${linesHtml(r.add, r.del)}`));
+  return group('info', 'Reviewed this week', tiles(reviewedLines(from, to)))
+    + group('ok', 'Merged this week', tiles(mergedLines(from, to)));
+}
+
 /**
  * People who can take a review: the team (everyone who opened a PR, bots excluded) split into those who are not
  * a reviewer (requested, or already reviewed) of any PR of the "Needs review" / "Changes requested" columns, and
@@ -51,12 +78,10 @@ function reviewLoad(approved) {
   const active = D.openPRs.filter((p) => !p.d && !approved.has(p.n));
   const pending = countBy(active.flatMap((p) => reviewersOf(p.n).map((r) => r.login)));
   const team = uniq(D.prs.map((p) => p.a)).filter((l) => l && !P(l).bot);
-  const pill = (login, hint = '') => `<span class="pill">${avatar(login, 'xs')}${nameOf(login)}${hint}</span>`;
-  const free = team.filter((l) => !pending[l]).sort().map((l) => pill(l));
+  const free = team.filter((l) => !pending[l]).sort().map((l) => tile(l, 'free to review'));
   const busy = Object.entries(pending).sort((a, b) => b[1] - a[1])
-    .map(([login, n]) => pill(login, ` · ${plural(n, 'PR')}`));
-  return `<div class="row"><b>Free</b>${free.join('') || '<span class="muted">nobody</span>'}</div>
-    <div class="row"><b>Reviewing</b>${busy.join('') || '<span class="muted">nobody</span>'}</div>`;
+    .map(([login, n]) => tile(login, `reviewing ${plural(n, 'PR')}`));
+  return group('ok', 'Free to review', free) + group('warn', 'Already reviewing', busy);
 }
 
 const column = (title, cards, sub = '') => `<div class="col">
@@ -90,6 +115,8 @@ function render() {
     && (!staleOnly || (p.s === 'open' && isStale(p)));
   const approvedNumbers = new Set(approved.map((p) => p.n));
   $('#prLoad').innerHTML = reviewLoad(approvedNumbers);
+  $('#prWeekSince').textContent = `since ${fmtWeekDay(weekStart(NOW))}`;
+  $('#prWeek').innerHTML = weekLines();
   const open = all.filter((p) => keep(p) && !approvedNumbers.has(p.n));
   const cols = columns().map(([title, inColumn]) =>
     column(title, open.filter(inColumn).sort((a, b) => ts(a.u) - ts(b.u)).map((p) => prCard(p)))); // least recently updated first

@@ -171,9 +171,24 @@ a.pill:hover { text-decoration: none; filter: brightness(1.1); }
 /* Reviews */
 .notice { border-color: var(--info); color: var(--muted); }
 .matrix-box, .table-box { overflow-x: auto; }
-.review-load .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.review-load .row + .row { margin-top: 10px; }
-.review-load b { min-width: 130px; font-size: 13px; }
+.review-card { border: 2px solid var(--accent); background: linear-gradient(135deg, var(--accent-soft), var(--surface) 60%); }
+.review-card h3 { font-size: 20px; }
+.review-load { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.rl-title { font-weight: 700; font-size: 15px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.rl-people { display: flex; flex-wrap: wrap; gap: 10px; }
+.rl-person { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 999px; color: var(--text);
+  text-decoration: none; border: 1px solid var(--border); background: var(--surface); transition: transform .1s; }
+.rl-person:hover { transform: translateY(-1px); text-decoration: none; }
+.rl-person > span { display: flex; flex-direction: column; line-height: 1.25; }
+.rl-group.ok .rl-person { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--surface)); }
+.rl-group.info .rl-person { border-color: var(--info); background: color-mix(in srgb, var(--info) 8%, var(--surface)); }
+.week-lines > summary { cursor: pointer; list-style: none; margin-bottom: 0; }
+.week-lines > summary::-webkit-details-marker { display: none; }
+.week-lines > summary h3::before { content: '▸ '; color: var(--muted); }
+.week-lines[open] > summary { margin-bottom: 14px; }
+.week-lines[open] > summary h3::before { content: '▾ '; }
+.rl-group.warn .rl-person { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 8%, var(--surface)); }
+@media (max-width: 760px) { .review-load { grid-template-columns: 1fr; } }
 .stat-table { border-collapse: collapse; width: 100%; font-size: 13px; }
 .stat-table th, .stat-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
 .stat-table thead th { color: var(--muted); font-size: 12px; font-weight: 500; white-space: normal; vertical-align: bottom; min-width: 80px; }
@@ -368,3 +383,4 @@ dialog pre { background: var(--surface2); padding: 12px; border-radius: 10px; fo
   .block + .block { border-left: 0; border-top: 1px solid var(--border); }
   input[type=search] { min-width: 0; width: 100%; }
 }
+

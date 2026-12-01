@@ -61,6 +61,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
         ├── week/
         │   └── issues.js        This week: issues per person, unassigned user stories / tasks (+ their Markdown)
         ├── reviews/
+        │   ├── week-lines.js    lines reviewed and merged per person during a week (Open PRs tab)
         │   ├── stats.js         peer reviews, reviewers of a PR, per-person review stats, who-reviews-whom (pure logic)
         │   ├── flow.js          weekly line comments and PR closing times, team-wide averages, PR sizes (pure logic)
         │   └── tables.js        HTML of the per-person, overall and who-reviews-whom tables
