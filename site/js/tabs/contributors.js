@@ -115,7 +115,7 @@ function render() {
 function personCard(s, rank) {
   const dim = state.focus.size && !state.focus.has(s.login) ? 'dim' : '';
   const stat = (n, label) => `<div><b>${n}</b><span>${label}</span></div>`;
-  const who = `<div><b>${nameOf(s.login)}</b><span class="muted small">@${esc(s.login)}</span></div>`;
+  const who = `<div><b>${nameOf(s.login)}</b></div>`;
   return `<div class="person ${dim}" style="--c:${color(s.login)}" data-login="${esc(s.login)}"
       title="Click to focus the charts on this person">
     <div class="who">${avatar(s.login)}${who}<span class="rank">#${rank + 1}</span></div>

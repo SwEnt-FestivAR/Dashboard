@@ -58,7 +58,7 @@ export function unassignedHtml({ stories, tasks }) {
 /** Markdown of both sections, for the weekly summary. */
 export function issuesMarkdown(people, { stories, tasks }) {
   const line = (i) => `  - #${i.n} ${i.title}`;
-  const person = (p) => `- **${P(p.login).name}** (@${p.login}): ${p.open.length} open, ${p.closed.length} closed this week`
+  const person = (p) => `- **${P(p.login).name}**: ${p.open.length} open, ${p.closed.length} closed this week`
     + (p.closed.length ? `\n  Closed:\n${p.closed.map((i) => `  ${line(i)}`).join('\n')}` : '')
     + (p.open.length ? `\n  Assigned:\n${p.open.map((i) => `  ${line(i)}`).join('\n')}` : '');
   const unassigned = (title, items) => (items.length ? `\n**${title}** (${items.length})\n${items.map((i) => `- #${i.n} ${i.title}`).join('\n')}\n` : '');

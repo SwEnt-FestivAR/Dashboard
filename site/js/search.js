@@ -22,7 +22,7 @@ let active = 0;
 function buildIndex() {
   const screens = D.units.map((u) => ({ kind: 'Screen', label: u.key, sub: u.feature, href: `#screens/${encodeURIComponent(u.key)}`, icon: '📱' }));
   const people = Object.values(D.people).filter((p) => !p.bot)
-    .map((p) => ({ kind: 'Person', label: p.name, sub: `@${p.login}`, href: `#person/${encodeURIComponent(p.login)}`, icon: avatar(p.login, 'xs') }));
+    .map((p) => ({ kind: 'Person', label: p.name, sub: '', href: `#person/${encodeURIComponent(p.login)}`, icon: avatar(p.login, 'xs') }));
   const prKind = (p) => {
     if (p.s === 'open') return 'Open PR';
     return p.m ? 'Merged PR' : 'Closed PR';

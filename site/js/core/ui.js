@@ -7,7 +7,7 @@ import { P, ago, color, nameOf, repoUrl } from './store.js';
 /** Round avatar. `hint` is prepended to the tooltip, e.g. "12 commits · ". Sizes: '' (34px), 'sm', 'xs'. */
 export function avatar(login, size = '', hint = '') {
   const p = P(login);
-  return `<img class="avatar ${size}" src="${esc(p.avatar)}" alt="" title="${esc(hint)}${esc(p.name)} (@${esc(login)})" loading="lazy">`;
+  return `<img class="avatar ${size}" src="${esc(p.avatar)}" alt="" title="${esc(hint)}${esc(p.name)}" loading="lazy">`;
 }
 
 /** Overlapping avatars of several logins. */

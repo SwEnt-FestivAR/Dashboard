@@ -72,7 +72,7 @@ function render(login) {
   const screens = D.units.map((u) => [u, screenRole(u, login)]).filter(([, role]) => role);
 
   $('#profileHead').innerHTML = `${avatar(login, 'lg')}
-    <div><h2>${esc(p.name)}</h2>${extLink(`https://github.com/${login}`, `@${esc(login)} on GitHub ↗`, 'muted small')}</div>
+    <div><h2>${esc(p.name)}</h2>${extLink(`https://github.com/${login}`, 'GitHub profile ↗', 'muted small')}</div>
     <a class="btn" href="#contributors">← All contributors</a>`;
   $('#profileKpis').innerHTML = kpis([
     ['Commits', fmtNum(commits.length)],

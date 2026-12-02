@@ -109,7 +109,7 @@ export async function prReviews() {
       out[pr.number] = {
         add: pr.additions, del: pr.deletions,
         rv: pr.reviews.nodes.filter((r) => r.author && r.submittedAt).map((r) => [
-          person(r.author.login, null, null, r.author.__typename === 'Bot'), REVIEW_STATES[r.state] || 'R', Date.parse(r.submittedAt) / 1000,
+          person(r.author.login, null, r.author.__typename === 'Bot'), REVIEW_STATES[r.state] || 'R', Date.parse(r.submittedAt) / 1000,
           r.comments.totalCount,
         ]),
         rq: pr.timelineItems.nodes.filter((e) => e.requestedReviewer?.login)
