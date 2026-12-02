@@ -353,11 +353,11 @@
  },
  {
   "d": "2026-12-02",
-  "prsOpen": 13,
+  "prsOpen": 12,
   "prsDraft": 5,
-  "issuesOpen": 88,
+  "issuesOpen": 87,
   "issuesUnassigned": 13,
-  "issuesClosed": 354,
+  "issuesClosed": 355,
   "screens": {
    "planned": 1,
    "in-dev": 15,
