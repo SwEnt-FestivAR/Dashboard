@@ -381,11 +381,11 @@
  },
  {
   "d": "2026-12-04",
-  "prsOpen": 22,
+  "prsOpen": 21,
   "prsDraft": 9,
   "issuesOpen": 221,
   "issuesUnassigned": 40,
-  "issuesClosed": 403,
+  "issuesClosed": 404,
   "screens": {
    "planned": 2,
    "in-dev": 26,
