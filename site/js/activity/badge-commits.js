@@ -62,10 +62,10 @@ function hourSpread(times) {
 }
 
 /**
- * Badges of single commits of the repo, oldest first: the very first one, one jubilee per milestone reached
- * (100, 500, 1000, then every 1000) and the latest one. The value is the commit time, shown as a date.
+ * Badges of single commits of the repo that can no longer change hands, oldest first: the very first one and one
+ * jubilee per milestone reached (100, 500, 1000, then every 1000). The value is the commit time, shown as a date.
  */
-function milestoneBadges(all) {
+export function milestoneBadges(all) {
   const sorted = [...all].sort((a, b) => a.t - b.t);
   if (!sorted.length) return [];
   const badge = (icon, title, rule, c) => [icon, title, rule, { [c.a]: c.t }, fmtDate];
@@ -75,7 +75,6 @@ function milestoneBadges(all) {
     badge('🐣', 'Founder', 'wrote the very first commit of the repo', sorted[0]),
     ...milestones.filter((n) => n <= sorted.length)
       .map((n) => badge('🎉', `Commit #${fmtNum(n)}`, `wrote the ${fmtNum(n)}th commit of the repo`, sorted[n - 1])),
-    badge('🏁', 'Last word', 'wrote the latest commit of the repo', sorted.at(-1)),
   ];
 }
 
@@ -110,6 +109,12 @@ const perDay = (cs, value) => cs.reduce((days, c) => days.set(dayStart(c.t), (da
 function lineShare(cs) {
   const add = cs.reduce((s, c) => s + c.add, 0), del = cs.reduce((s, c) => s + c.del, 0);
   return add + del < MIN_LINES ? null : add / (add + del);
+}
+
+/** { author: time } of the latest commit of the repo, bots included (a bot's commit hides the badge); {} if none. */
+function lastWord(all) {
+  const last = all.reduce((a, c) => (!a || c.t > a.t ? c : a), null);
+  return last ? { [last.a]: last.t } : {};
 }
 
 /** Badge definitions from the human commits: [icon, title, rule, { login: value }, format, lowest wins?]. */
@@ -155,6 +160,6 @@ export function commitBadges(commits) {
     ['⚖️', 'Tightrope walker', `lines added and deleted the closest to 50/50 (${fmtNum(MIN_LINES)}+ lines)`,
       perAuthor(commits, (cs) => (lineShare(cs) == null ? null : Math.abs(lineShare(cs) - 0.5))),
       (v, login) => `${Math.round(lineShare(commits.filter((c) => c.a === login)) * 100)}% added`, true],
-    ...milestoneBadges(D.commits),
+    ['🏁', 'Last word', 'wrote the latest commit of the repo', lastWord(D.commits), fmtDate],
   ];
 }

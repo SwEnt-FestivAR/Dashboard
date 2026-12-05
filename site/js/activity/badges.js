@@ -1,11 +1,13 @@
 // Fun titles of the Activity tab. Each badge goes to the person (or pair) with the highest value, or the lowest
 // for the "lowest wins" ones; a badge nobody qualifies for is hidden. The definitions live by theme in
 // badge-commits.js, badge-code.js, badge-prs.js and badge-titles.js: [icon, title, rule, { login: value },
-// format(value, login), lowest wins?]. A pair is written "loginA loginB".
+// format(value, login), lowest wins?]. A pair is written "loginA loginB". Badges are either live (a record anyone
+// can still beat, so the winner may change at the next refresh) or fixed (a single past event, such as the first
+// commit or commit #500, which nobody can take away).
 
-import { P, nameOf } from '../core/store.js';
+import { D, P, nameOf } from '../core/store.js';
 import { avatar } from '../core/ui.js';
-import { commitBadges } from './badge-commits.js';
+import { commitBadges, milestoneBadges } from './badge-commits.js';
 import { codeBadges } from './badge-code.js';
 import { prBadges } from './badge-prs.js';
 import { titleBadges } from './badge-titles.js';
@@ -18,16 +20,32 @@ function winner(values, lowest) {
   return rows.sort((a, b) => (lowest ? a[1] - b[1] : b[1] - a[1]))[0];
 }
 
-/** Won badges: [{ icon, title, rule, logins, value: text }]. `commits` are the human commits. */
-export function badges(commits) {
-  return [...commitBadges(commits), ...codeBadges(), ...prBadges(), ...titleBadges()].flatMap(([icon, title, rule, values, fmt, lowest]) => {
-    const won = winner(values, lowest);
-    return won ? [{ icon, title, rule, logins: won[0].split(' '), value: fmt(won[1], won[0]) }] : [];
-  });
-}
-
 /** A link to a person's profile, with their avatar. */
 const who = (login) => `<a class="badge-who" href="#person/${encodeURIComponent(login)}">${avatar(login, 'sm')} ${nameOf(login)}</a>`;
+
+/** Won badges among the definitions: [{ icon, title, rule, logins, value: text }]. */
+const won = (definitions) => definitions.flatMap(([icon, title, rule, values, fmt, lowest]) => {
+  const best = winner(values, lowest);
+  return best ? [{ icon, title, rule, logins: best[0].split(' '), value: fmt(best[1], best[0]) }] : [];
+});
+
+/** Won badges, { live, fixed } (see the top of this file). `commits` are the human commits. */
+export function badges(commits) {
+  return {
+    live: won([...commitBadges(commits), ...codeBadges(), ...prBadges(), ...titleBadges()]),
+    fixed: won(milestoneBadges(D.commits)),
+  };
+}
+
+/** HTML of the badge count of each of the logins, most badges first; a pair's badge counts for both. */
+export function badgeTallyHtml({ live, fixed }, logins) {
+  const count = (list, login) => list.filter((b) => b.logins.includes(login)).length;
+  const rows = logins.map((l) => [l, count(live, l), count(fixed, l)]).sort((a, b) => b[1] + b[2] - a[1] - a[2] || b[1] - a[1]);
+  return rows.map(([l, nLive, nFixed]) => `<div class="tally">
+  ${who(l)}<b class="tally-n">${nLive + nFixed}</b>
+  <div class="muted small">${nLive} live · ${nFixed} fixed</div>
+</div>`).join('');
+}
 
 /** HTML of the badge cards. */
 export const badgesHtml = (list) => list.map((b) => `<div class="badge">

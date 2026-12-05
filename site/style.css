@@ -390,6 +390,11 @@ dialog pre { background: var(--surface2); padding: 12px; border-radius: 10px; fo
   background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
 .badge-icon { font-size: 30px; line-height: 1; }
 .badge-who { display: inline-flex; align-items: center; gap: 6px; margin: 8px 8px 0 0; color: var(--text); font-weight: 600; }
+.tallies { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.tally { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 4px 12px 10px; border: 1px solid var(--border);
+  border-radius: 12px; }
+.tally .muted { grid-column: 1 / -1; }
+.tally-n { font-size: 26px; margin-top: 8px; }
 .clocks { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
 .clock { border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
 .clock-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; }
