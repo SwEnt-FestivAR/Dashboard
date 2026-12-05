@@ -63,6 +63,14 @@ export async function api(url, { all = false } = {}) {
   return out;
 }
 
+/** Number of the last page of a paginated REST endpoint (relative to /repos/{REPO}/), from its Link header; 1 if one page. */
+export async function lastPage(url) {
+  calls++;
+  const headers = { Accept: 'application/vnd.github+json', ...HEADERS };
+  const { res } = await request(`https://api.github.com/repos/${REPO}/${url}`, { headers });
+  return Number(/[?&]page=(\d+)>;\s*rel="last"/.exec(res.headers.get('link') || '')?.[1] || 1);
+}
+
 const REVIEW_STATES = { APPROVED: 'A', CHANGES_REQUESTED: 'C', COMMENTED: 'R', DISMISSED: 'D' };
 const REVIEWS_QUERY = `query($owner: String!, $name: String!, $cursor: String) {
   repository(owner: $owner, name: $name) {

@@ -1,12 +1,13 @@
 // Fun titles of the Activity tab. Each badge goes to the person (or pair) with the highest value, or the lowest
 // for the "lowest wins" ones; a badge nobody qualifies for is hidden. The definitions live by theme in
-// badge-commits.js, badge-code.js, badge-prs.js, badge-titles.js and badge-firsts.js (the fixed ones):
+// badge-commits.js, badge-clock.js, badge-code.js, badge-prs.js, badge-titles.js and badge-firsts.js (the fixed ones):
 // [icon, title, rule, { login: value }, format(value, login), lowest wins?]. A pair is written "loginA loginB".
 // Badges are either live (a record anyone can still beat, so the winner may change at the next refresh) or fixed
 // (a single past moment, such as the first commit or commit #500, which nobody can take away).
 
 import { P, nameOf } from '../core/store.js';
 import { avatar } from '../core/ui.js';
+import { clockBadges } from './badge-clock.js';
 import { commitBadges } from './badge-commits.js';
 import { firstBadges } from './badge-firsts.js';
 import { codeBadges } from './badge-code.js';
@@ -33,7 +34,7 @@ const won = (definitions) => definitions.flatMap(([icon, title, rule, values, fm
 /** Won badges, { live, fixed } (see the top of this file). `commits` are the human commits. */
 export function badges(commits) {
   return {
-    live: won([...commitBadges(commits), ...codeBadges(), ...prBadges(), ...titleBadges()]),
+    live: won([...commitBadges(commits), ...clockBadges(commits), ...codeBadges(), ...prBadges(), ...titleBadges()]),
     fixed: won(firstBadges()),
   };
 }

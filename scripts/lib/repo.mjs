@@ -114,17 +114,18 @@ const blames = new Map(); // file -> blameLines(), so each file is blamed once p
 
 /**
  * Current lines of a file at the tip of the branch with who wrote each one, by `git blame` (whitespace-only
- * changes ignored, renames of the whole file followed): [{ login, text }].
+ * changes ignored, renames of the whole file followed): [{ login, t: unix when they wrote it, text }].
  */
-function blameLines(branch, file) {
+export function blameLines(branch, file) {
   if (blames.has(file)) return blames.get(file);
   const out = [];
-  let sha = '', name = '', login = '';
+  let sha = '', name = '', login = '', t = 0;
   for (const line of git('blame', '--line-porcelain', '-w', branch, '--', file).split('\n')) {
     if (/^[0-9a-f]{40} /.test(line)) sha = line.slice(0, 40);
     else if (line.startsWith('author ')) name = line.slice(7);
     else if (line.startsWith('author-mail ')) login = resolve(name, line.slice(13, -1), sha); // "author-mail <email>"
-    else if (line.startsWith('\t')) out.push({ login, text: line.slice(1) });
+    else if (line.startsWith('author-time ')) t = Number(line.slice(12));
+    else if (line.startsWith('\t')) out.push({ login, t, text: line.slice(1) });
   }
   blames.set(file, out);
   return out;
@@ -135,6 +136,15 @@ function lineOwners(branch, file) {
   const owners = {};
   for (const { login } of blameLines(branch, file)) owners[login] = (owners[login] || 0) + 1;
   return owners;
+}
+
+/** { login: unix of the oldest non-blank line they wrote that is still in the files (git blame) }. */
+export function oldestLines(branch, files) {
+  const out = {};
+  for (const file of files) {
+    for (const { login, t, text } of blameLines(branch, file)) if (text.trim() && !(out[login] <= t)) out[login] = t;
+  }
+  return out;
 }
 
 /** { login: @Composable functions they wrote } in the files: lines starting with the annotation, by git blame. */

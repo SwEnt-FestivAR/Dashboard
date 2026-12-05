@@ -33,11 +33,12 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
 │   │   ├── env.mjs              configuration (env vars) + git helper on the clone
 │   │   ├── people.mjs           identities: git name/email -> GitHub login (resolve)
 │   │   ├── github.mjs           REST (paginated, cached) + GraphQL reviews, open PR details; retries 5xx errors
-│   │   ├── repo.mjs             commits, hotspots with their line owners, composables per author (git log, git blame, files)
-│   │   ├── habits.mjs           per-person habits for the Activity badges (files, deletions, commit messages, composables), first test file
+│   │   ├── repo.mjs             commits, hotspots with their line owners, composables and oldest line per author (git log, git blame, files)
+│   │   ├── habits.mjs           per-person habits for the Activity badges (files, deletions, commit messages, parts of the app, blame counts)
 │   │   ├── rework.mjs           per-person rework habits for the badges (boomerang lines, firefighter commits, widest day)
+│   │   ├── firsts.mjs           first moments for the fixed badges (first test file, first merge of main, first labels)
 │   │   ├── files.mjs            file graph: every Kotlin file and which files it uses; Kotlin files and lines added per PR merge
-│   │   ├── navigation.mjs       navigation graph and bottom bar (from the NavGraph, Navigator and BottomBar files)
+│   │   ├── navigation.mjs       navigation graph and bottom bar (from the NavGraph, Navigator and BottomBar files), who wrote its links
 │   │   └── screens.mjs          screen units from main, open PRs and all branches, with tests
 │   ├── snapshot.mjs             writes today's counts to history.json (data branch, last build of the day wins); reuses site/js/screens/units.js
 │   └── serve.mjs                local static server (http://localhost:8080)
@@ -63,7 +64,8 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
         │   └── heatmap.js       commits per weekday × hour, as an HTML table (whole team on Trends, per person on Activity)
         ├── activity/
         │   ├── badges.js        fun titles: picks each winner, splits live and fixed badges, builds the cards and the count per person
-        │   ├── badge-firsts.js  fixed badge definitions: first commit, PR, review, issue, test and screen, jubilees
+        │   ├── badge-clock.js   badge definitions about the exact moment of commits (mirror times, midnight, short nights)
+        │   ├── badge-firsts.js  fixed badge definitions: first commit, PR, review, issue, test, screen, label, jubilees
         │   ├── badge-commits.js badge definitions about when and how people commit
         │   ├── badge-code.js    badge definitions about today's code (git blame, screen creators, file habits)
         │   ├── badge-prs.js     badge definitions about PRs, reviews and issues

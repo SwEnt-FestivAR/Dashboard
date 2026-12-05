@@ -1,7 +1,8 @@
-// Navigation graph of the app, read from FestivAR's navigation/ folder (see navigationGraph()).
+// Navigation graph of the app, read from FestivAR's navigation/ folder (see navigationGraph()), and who wrote its links.
 
-import { readFile } from './repo.mjs';
+import { blameLines, readFile } from './repo.mjs';
 
+const NAV_FILE = /^app\/src\/main\/.*\/navigation\/.*\.kt$/; // the files the graph is read from
 const ROUTE_RE = /AppScreens\.(\w+)/;
 const CALL_RE = /\b(navigate|popBackStack)\(\s*AppScreens\.(\w+)/g;
 
@@ -70,7 +71,7 @@ function bottomBar(texts) {
  * popBackStack() without a route goes back to "whatever opened the screen" and cannot be drawn.
  */
 export function navigationGraph(allFiles) {
-  const texts = allFiles.filter((f) => /^app\/src\/main\/.*\/navigation\/.*\.kt$/.test(f)).map(readFile);
+  const texts = allFiles.filter((f) => NAV_FILE.test(f)).map(readFile);
   const actions = navigatorActions(texts);
   const screens = [];
   const edges = new Map();
@@ -93,4 +94,19 @@ export function navigationGraph(allFiles) {
     }
   }
   return { screens, edges: [...edges.values()], bar: bottomBar(texts) };
+}
+
+/**
+ * { login: navigate(AppScreens.X…) / popBackStack(AppScreens.X…) calls they wrote in the navigation files, by git
+ * blame }: each such call is a link of the graph, so this credits who drew its arrows.
+ */
+export function navigationAuthors(branch, allFiles) {
+  const out = {};
+  for (const file of allFiles.filter((f) => NAV_FILE.test(f))) {
+    for (const { login, text } of blameLines(branch, file)) {
+      const calls = [...text.matchAll(CALL_RE)].length;
+      if (calls) out[login] = (out[login] || 0) + calls;
+    }
+  }
+  return out;
 }

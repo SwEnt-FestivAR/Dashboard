@@ -2,8 +2,8 @@
 // Read-only: it only reads a local clone of FestivAR (git) and the GitHub API.
 // This file documents the output and orchestrates; the work is done by the modules of scripts/lib/:
 //   env.mjs (configuration, git helper) · people.mjs (identities) · github.mjs (REST + GraphQL)
-//   repo.mjs (commits, hotspots) · habits.mjs + rework.mjs (habits per person) · files.mjs (file graph)
-//   navigation.mjs (navigation graph) · screens.mjs (screen units)
+//   repo.mjs (commits, hotspots) · habits.mjs + rework.mjs (habits per person) · firsts.mjs (first moments)
+//   files.mjs (file graph) · navigation.mjs (navigation graph) · screens.mjs (screen units)
 //
 // Env:
 //   FESTIVAR_DIR  path to a full clone of FestivAR, with all its branches (default: ./festivar)
@@ -56,8 +56,12 @@
 //                       top: changes in their most touched folder, rm: files deleted, msg: mean commit message length,
 //                       oops: commit messages with "oops", "typo", "wip"…, cmp: @Composable functions written (git blame),
 //                       boom: lines they deleted within 7 days of adding them, ff: commits changing a file less than an hour
-//                       after a teammate did, tor: most folders touched in one UTC day (see reworkHabits() in lib/rework.mjs) } }
-//   ft               [unix, login, path] of the first Kotlin test file of the repo (app/src/test or androidTest), or null
+//                       after a teammate did, tor: most folders touched in one UTC day (see reworkHabits() in lib/rework.mjs),
+//                       lay: parts of the app touched (ui/map, model/event…, test), dino: unix of their oldest line still
+//                       in the Kotlin files, nav: navigate() / popBackStack() calls they wrote in navigation/ (git blame) } }
+//   first            first moments of the repo (see lib/firsts.mjs), each null when it never happened:
+//                    { test: [unix, login, path] of the first Kotlin test file, merge: [unix, login] of the first merge of the
+//                      default branch into another branch, issue / pr: [unix, login] of the first label put on an issue / a PR }
 //   kt               [[unix, production files added, test files added, production lines added, test lines added]] per PR merge
 //                    (or direct push) that changed the Kotlin files of app/src, oldest first; negative = removed
 //                    (see kotlinChanges() in lib/files.mjs)
@@ -74,9 +78,10 @@ import { OUT, REPO, SITE_REPO, SRC, TOKEN, git } from './lib/env.mjs';
 import { fromApiUser, learnFromApiCommits, people } from './lib/people.mjs';
 import { api, apiCalls, openPRDetails, prReviews } from './lib/github.mjs';
 import { fileGraph, kotlinChanges } from './lib/files.mjs';
-import { navigationGraph } from './lib/navigation.mjs';
-import { fileHabits, firstTestFile } from './lib/habits.mjs';
-import { composableAuthors, hotspots, readCommits } from './lib/repo.mjs';
+import { navigationAuthors, navigationGraph } from './lib/navigation.mjs';
+import { fileHabits } from './lib/habits.mjs';
+import { firstLabels, firstMainMerge, firstTestFile } from './lib/firsts.mjs';
+import { composableAuthors, hotspots, oldestLines, readCommits } from './lib/repo.mjs';
 import { buildUnits } from './lib/screens.mjs';
 
 async function main() {
@@ -115,8 +120,10 @@ async function main() {
     hotspots: hotspots(files, fileChanges, branch),
     files,
     kt: kotlinChanges(branch),
-    fx: fileHabits(branch, changes, composableAuthors(branch, files.p)),
-    ft: firstTestFile(changes),
+    fx: fileHabits(branch, changes, {
+      cmp: composableAuthors(branch, files.p), dino: oldestLines(branch, files.p), nav: navigationAuthors(branch, allFiles),
+    }),
+    first: { test: firstTestFile(changes), merge: firstMainMerge(branch), ...(await firstLabels()) },
   };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(data));

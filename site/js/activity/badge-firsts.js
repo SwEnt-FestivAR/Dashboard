@@ -1,5 +1,6 @@
-// Fixed badges of the Activity tab: single past moments of the repo (the first commit, PR, review, issue, test and
-// screen, and the jubilees), which nobody can take away. The value is the moment, shown as a date.
+// Fixed badges of the Activity tab: single past moments of the repo (the first commit, PR, review, issue, test,
+// screen, label, merge of main and abandoned PR, and the jubilees; D.first holds the ones read with git or from
+// issue events), which nobody can take away. The value is the moment, shown as a date.
 // Returns badge definitions for badges() in ./badges.js.
 
 import { fmtDate, fmtNum, ts } from '../core/utils.js';
@@ -46,13 +47,18 @@ export function firstBadges() {
   const issues = [...D.issues].sort((a, b) => ts(a.c) - ts(b.c));
   const firstMerge = earliest(prs.filter((p) => p.m), (p) => ts(p.m));
   const firstReview = earliest(D.prs.flatMap(peerReviews), (r) => r.t);
-  const [testAt, tester] = D.ft || [];
+  const firstClose = earliest(prs.filter((p) => p.cl && !p.m), (p) => ts(p.cl));
+  const first = (key) => [...(D.first?.[key] || [])].slice(0, 2).reverse(); // [login, unix]
   return [
     moment('🐣', 'Founder', 'wrote the very first commit of the repo', commits[0]?.a, commits[0]?.t),
     moment('🩸', 'First blood', 'author of the first merged PR', firstMerge?.a, ts(firstMerge?.m)),
     moment('🧐', 'First critic', 'gave the very first review of a teammate’s PR', firstReview?.login, firstReview?.t),
     moment('📜', 'Genesis', 'opened the very first issue', issues[0]?.by, ts(issues[0]?.c)),
-    moment('🧪', 'Patient zero', 'wrote the first test file of the repo', tester, testAt),
+    moment('🧪', 'Patient zero', 'wrote the first test file of the repo', ...first('test')),
+    moment('🔀', 'First conflict', 'first to merge main into their branch to catch up', ...first('merge')),
+    moment('💧', 'Baptism', 'put the very first label on an issue', ...first('issue')),
+    moment('🔖', 'PR baptism', 'put the very first label on a PR', ...first('pr')),
+    moment('⚰️', 'First funeral', 'author of the first PR closed without being merged', firstClose?.a, ts(firstClose?.cl)),
     moment('🖼️', 'First screen', 'created the first Screen file that reached main', ...firstScreen()),
     ...commitMilestones(commits.length).map((n) =>
       moment('🎉', `Commit #${fmtNum(n)}`, `wrote the ${fmtNum(n)}th commit of the repo`, commits[n - 1].a, commits[n - 1].t)),

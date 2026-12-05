@@ -3,7 +3,7 @@
 // the files (D.fx).
 // Returns badge definitions for badges() in ./badges.js.
 
-import { fmtNum, plural } from '../core/utils.js';
+import { fmtDate, fmtNum, plural } from '../core/utils.js';
 import { D } from '../core/store.js';
 import { OWNER_WARNING, isTest } from '../code/files.js';
 
@@ -99,6 +99,11 @@ export function codeBadges() {
     ['🌪️', 'Tornado', 'most different folders touched in a single day', habits((h) => h.tor), (n) => plural(n, 'folder')],
     ['🪐', 'Gravity', 'wrote most of the production file used by the most other files', gravity(),
       (n) => `used by ${plural(n, 'file')}`],
+    ['🦖', 'Dinosaur', 'wrote the oldest line still in today\'s Kotlin code (git blame)', habits((h) => h.dino), fmtDate, true],
+    ['🦎', 'Chameleon', 'most different parts of the app touched (ui/map, model/event…, tests)', habits((h) => h.lay),
+      (n) => plural(n, 'part')],
+    ['🧭', 'Pathfinder', 'most navigate() and popBackStack() calls in today\'s navigation code (git blame)',
+      habits((h) => h.nav), (n) => plural(n, 'link')],
     ['🧳', 'Nomad', 'contributed to the most different screens (Screens tab)', screensTouched(), (n) => plural(n, 'screen')],
   ];
 }

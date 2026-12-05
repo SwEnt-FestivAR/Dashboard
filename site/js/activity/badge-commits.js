@@ -7,11 +7,11 @@ import { D, NOW } from '../core/store.js';
 const MIN_COMMITS = 20; // below this, shares and regularity say nothing about a person
 const MIN_LINES = 1000; // below this, the balance of added and deleted lines says nothing
 const DAY_START = 5; // hour when a working day starts, for the late riser
-const hourOf = (t) => new Date(t * 1000).getHours() + new Date(t * 1000).getMinutes() / 60;
-const weekdayOf = (t) => new Date(t * 1000).getDay(); // 0 = Sunday
+export const hourOf = (t) => new Date(t * 1000).getHours() + new Date(t * 1000).getMinutes() / 60;
+export const weekdayOf = (t) => new Date(t * 1000).getDay(); // 0 = Sunday
 
 /** { login: value(commits of that login) } over every author of the commits. */
-function perAuthor(commits, value) {
+export function perAuthor(commits, value) {
   const groups = {};
   for (const c of commits) (groups[c.a] ||= []).push(c);
   return Object.fromEntries(Object.entries(groups).map(([login, cs]) => [login, value(cs)]));
@@ -94,32 +94,6 @@ function lineShare(cs) {
   return add + del < MIN_LINES ? null : add / (add + del);
 }
 
-/** True for a "mirror" time of the day: 11:11, 12:21 (palindrome) or 12:34 (four digits in a row). */
-function isMirror(t) {
-  const d = new Date(t * 1000);
-  const [h, m] = [d.getHours(), d.getMinutes()];
-  const digits = [...`${String(h).padStart(2, '0')}${String(m).padStart(2, '0')}`].map(Number);
-  const run = digits.every((x, i) => !i || x === digits[i - 1] + 1);
-  return h === m || digits.join('') === [...digits].reverse().join('') || run;
-}
-
-/** Seconds between the time of day and midnight, before or after it. */
-function fromMidnight(t) {
-  const sec = t - dayStart(t);
-  return Math.min(sec, DAY - sec);
-}
-
-/** { login: weekday × hour slots in which they are the only person who ever committed }. */
-function lonelySlots(commits) {
-  const slot = (t) => `${weekdayOf(t)} ${Math.floor(hourOf(t))}`;
-  const authors = {};
-  for (const c of commits) (authors[slot(c.t)] ||= new Set()).add(c.a);
-  return countBy(Object.values(authors).filter((s) => s.size === 1).map((s) => [...s][0]));
-}
-
-/** "23:59:58" from a unix time, local. */
-const timeOfDay = (t) => new Date(t * 1000).toLocaleTimeString('en-GB');
-
 /** { author: time } of the latest commit of the repo, bots included (a bot's commit hides the badge); {} if none. */
 function lastWord(all) {
   const last = all.reduce((a, c) => (!a || c.t > a.t ? c : a), null);
@@ -169,12 +143,8 @@ export function commitBadges(commits) {
     ['⚖️', 'Tightrope walker', `lines added and deleted the closest to 50/50 (${fmtNum(MIN_LINES)}+ lines)`,
       perAuthor(commits, (cs) => (lineShare(cs) == null ? null : Math.abs(lineShare(cs) - 0.5))),
       (v, login) => `${Math.round(lineShare(commits.filter((c) => c.a === login)) * 100)}% added`, true],
-    ['🎰', 'Jackpot', 'most commits at a mirror time (11:11, 12:21, 12:34…)', count(isMirror), commitsText],
-    ['🕛', 'Midnight strike', 'commit the closest to midnight, before or after',
-      perAuthor(commits, (cs) => Math.min(...cs.map((c) => fromMidnight(c.t)))),
-      (v, login) => timeOfDay(commits.find((c) => c.a === login && fromMidnight(c.t) === v).t), true],
-    ['👻', 'Ghost', 'most weekday × hour slots where nobody else ever committed', lonelySlots(commits),
-      (n) => plural(n, 'lonely hour')],
+    ['🧮', 'Accountant', 'most commits with a round number of lines changed (10, 20, 50, 100…)',
+      perAuthor(commits, (cs) => cs.filter((c) => c.add + c.del >= 10 && (c.add + c.del) % 10 === 0).length), commitsText],
     ['🏁', 'Last word', 'wrote the latest commit of the repo', lastWord(D.commits), fmtDate],
   ];
 }
