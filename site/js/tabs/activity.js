@@ -1,6 +1,6 @@
 // Activity tab: what each contributor does, one color per person (see color() in core/store.js), bots left out.
 // Unlike the rest of the site, commits and lines are dated by when they were WRITTEN, not by when their PR was
-// merged, so the charts show when people actually work. It holds fun badges (a count per person, then live and fixed ones), profile radars, stacked daily areas
+// merged, so the charts show when people actually work. It holds fun badges (a count per person, then fixed and live ones), profile radars, stacked daily areas
 // (commits, PRs opened and closed, line comments, lines changed), scatters of every commit, a cumulative race
 // with a replay, who wrote today's Kotlin code (git blame), commit clocks (hours of the day, minutes of the hour,
 // days of the week) and a weekday × hour heatmap per person. Line comments, reviews and review badges need the
@@ -33,9 +33,9 @@ const html = `
   <div class="card notice" id="actNotice" hidden>Line comments, reviews and review badges come from the review data, which
     needs a token: they only appear on the deployed site.</div>
   ${card('Badges per person', '<div class="tallies" id="actTally"></div>', 'live + fixed badges; a pair’s badge counts for both')}
+  ${card('Badges set in stone', '<div class="badges" id="actFixedBadges"></div>', 'single moments of the repo, nobody can take them away')}
   ${card('Badges still up for grabs', '<div class="badges" id="actBadges"></div>',
     'records anyone can still beat: the winner may change at the next refresh. Commits at the time they were written, your local time')}
-  ${card('Badges set in stone', '<div class="badges" id="actFixedBadges"></div>', 'single moments of the repo, nobody can take them away')}
   ${card('Profiles', '<div class="clocks" id="actProfiles"></div>',
     'commits, PRs merged, reviews given, line comments, issues solved and lines changed, each as a % of the team’s best; hover for details')}
   <p class="muted small">Areas: one color per person, stacked, so the top of the pile is the whole team. Click a name in a
