@@ -34,7 +34,8 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
 │   │   ├── people.mjs           identities: git name/email -> GitHub login (resolve)
 │   │   ├── github.mjs           REST (paginated, cached) + GraphQL reviews, open PR details; retries 5xx errors
 │   │   ├── repo.mjs             commits, hotspots with their line owners, composables per author (git log, git blame, files)
-│   │   ├── habits.mjs           per-person habits for the Activity badges (files, deletions, commit messages, composables)
+│   │   ├── habits.mjs           per-person habits for the Activity badges (files, deletions, commit messages, composables), first test file
+│   │   ├── rework.mjs           per-person rework habits for the badges (boomerang lines, firefighter commits, widest day)
 │   │   ├── files.mjs            file graph: every Kotlin file and which files it uses; Kotlin files and lines added per PR merge
 │   │   ├── navigation.mjs       navigation graph and bottom bar (from the NavGraph, Navigator and BottomBar files)
 │   │   └── screens.mjs          screen units from main, open PRs and all branches, with tests
@@ -61,7 +62,8 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
         │   ├── code-charts.js   Trends charts drawn from data.json (the git history of the semester, PRs per day)
         │   └── heatmap.js       commits per weekday × hour, as an HTML table (whole team on Trends, per person on Activity)
         ├── activity/
-        │   ├── badges.js        fun titles: picks each winner and builds the cards
+        │   ├── badges.js        fun titles: picks each winner, splits live and fixed badges, builds the cards and the count per person
+        │   ├── badge-firsts.js  fixed badge definitions: first commit, PR, review, issue, test and screen, jubilees
         │   ├── badge-commits.js badge definitions about when and how people commit
         │   ├── badge-code.js    badge definitions about today's code (git blame, screen creators, file habits)
         │   ├── badge-prs.js     badge definitions about PRs, reviews and issues

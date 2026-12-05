@@ -67,6 +67,24 @@ function pushBackRuns() {
   return best;
 }
 
+const LANDING_SLACK = 60; // seconds between a PR's merged_at and the time of its merge commit
+const MIN_WIZARD_LINES = 100; // below this, a ratio of deleted to added lines says nothing
+const BUG = /\bbugs?\b/i;
+
+/** Number of commits each merged PR brought to main: the commits whose `landed` time is its merge commit's. */
+function commitsPerPR() {
+  const landed = countBy(D.commits.map((c) => c.landed).filter(Boolean));
+  const times = Object.keys(landed).map(Number);
+  return (p) => {
+    const merge = ts(p.m);
+    const near = times.find((t) => Math.abs(t - merge) <= LANDING_SLACK);
+    return near ? landed[near] : null;
+  };
+}
+
+/** Bug issues: a "bug" label or the word bug in the title. */
+const isBug = (i) => BUG.test(i.title) || i.labels.some((l) => BUG.test(l.name));
+
 /** Badge definitions: [icon, title, rule, { login: value }, format, lowest wins?]. */
 export function prBadges() {
   const merged = (p) => p.m;
@@ -74,6 +92,7 @@ export function prBadges() {
   const prsText = (n) => plural(n, 'PR');
   const reviews = reviewerStats();
   const fromReviews = (value) => Object.fromEntries(reviews.map((s) => [s.login, value(s)]));
+  const commitCount = commitsPerPR();
   const saviors = D.prs.filter((p) => firstReviewWait(p) > SAVE_AFTER).map((p) => peerReviews(p)[0].login);
   return [
     ['🚀', 'Speedrun', 'PR merged the fastest after being opened', perAuthor(merged, (ps) => Math.min(...ps.map(openToMerge))),
@@ -86,6 +105,11 @@ export function prBadges() {
       perAuthor(sized, (ps) => (ps.length < MIN_PRS ? null : mean(ps.map(lines)))), (v) => `${Math.round(v)} lines per PR`, true],
     ['📝', 'Eternal draft', 'most time spent in draft, all PRs together', perAuthor(() => true, (ps) => ps.reduce((s, p) => s + draftTime(p), 0)),
       fmtDuration],
+    ['🥃', 'One-shot', 'most merged PRs made of a single commit',
+      perAuthor(merged, (ps) => ps.filter((p) => commitCount(p) === 1).length), prsText],
+    ['🧙', 'Wizard', `most lines deleted per line added in one merged PR (${MIN_WIZARD_LINES}+ lines)`,
+      perAuthor((p) => sized(p) && lines(p) >= MIN_WIZARD_LINES, (ps) => Math.max(...ps.map((p) => p.del / Math.max(1, p.add)))),
+      (v) => `${v.toFixed(1)} deleted per line added`],
     ['🎯', 'Flawless', 'most PRs approved by their very first review', perAuthor((p) => peerReviews(p)[0]?.state === 'A', (ps) => ps.length),
       prsText],
     ['🪦', 'Graveyard', 'most PRs closed without being merged', perAuthor((p) => p.cl && !p.m, (ps) => ps.length), prsText],
@@ -106,6 +130,9 @@ export function prBadges() {
     ['🐛', 'Exterminator', 'most issues closed as completed, credited to every assignee',
       countBy(D.issues.filter(isCompleted).flatMap((i) => i.as)), (n) => plural(n, 'issue')],
     ['🏷️', 'Labeler', 'most different labels on the issues assigned to them', labelsByAssignee(), (n) => plural(n, 'label')],
+    ['🕵️', 'Detective', 'most bug issues they opened that someone else solved',
+      countBy(D.issues.filter((i) => isBug(i) && isCompleted(i) && i.as.length && !i.as.includes(i.by)).map((i) => i.by).filter(isHuman)),
+      (n) => plural(n, 'bug')],
     ['📋', 'Product owner', 'most issues opened', countBy(D.issues.map((i) => i.by).filter(isHuman)), (n) => plural(n, 'issue')],
   ];
 }

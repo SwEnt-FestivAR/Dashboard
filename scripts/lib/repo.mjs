@@ -24,7 +24,7 @@ const HALF_LIFE_DAYS = 14; // a change counts half as much after two weeks (two 
  * Each commit also gets `landed`, when it reached the branch (see landingTimes()).
  * `changes` lists every file change, newest first, for fileHabits() in lib/habits.mjs.
  * Returns { commits: [[unix, login, added, deleted, landed, files touched]], fileChanges: { path: { n, heat, last } },
- *           changes: [[unix, login, current path of the file, renamed or moved in this commit]] }.
+ *           changes: [[unix, login, current path of the file, renamed or moved in this commit, lines added, deleted]] }.
  */
 export function readCommits(branch) {
   const log = git('log', branch, '-M', '--format=%x1e%H%x1f%P%x1f%an%x1f%ae%x1f%at', '--numstat');
@@ -56,7 +56,7 @@ export function readCommits(branch) {
       const fc = (fileChanges[file] ||= { n: 0, heat: 0, last: t });
       fc.n++;
       fc.heat += decay * Math.log2(1 + changed);
-      changes.push([t, login, file, from !== to]);
+      changes.push([t, login, file, from !== to, changed && Number(a), changed && Number(d)]);
     }
     commits.push([t, login, add, del, landed.get(sha), files]);
   }

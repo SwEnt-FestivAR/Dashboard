@@ -2,7 +2,7 @@
 // Read-only: it only reads a local clone of FestivAR (git) and the GitHub API.
 // This file documents the output and orchestrates; the work is done by the modules of scripts/lib/:
 //   env.mjs (configuration, git helper) · people.mjs (identities) · github.mjs (REST + GraphQL)
-//   repo.mjs (commits, hotspots) · habits.mjs (file habits per person) · files.mjs (file graph)
+//   repo.mjs (commits, hotspots) · habits.mjs + rework.mjs (habits per person) · files.mjs (file graph)
 //   navigation.mjs (navigation graph) · screens.mjs (screen units)
 //
 // Env:
@@ -54,7 +54,10 @@
 //                    { login: { n: file changes, old: changes to a file untouched for 30+ days, mv: files renamed or moved,
 //                       prod, test: changes in app/src/main and in the test folders, dirs: distinct folders touched,
 //                       top: changes in their most touched folder, rm: files deleted, msg: mean commit message length,
-//                       oops: commit messages with "oops", "typo", "wip"…, cmp: @Composable functions written (git blame) } }
+//                       oops: commit messages with "oops", "typo", "wip"…, cmp: @Composable functions written (git blame),
+//                       boom: lines they deleted within 7 days of adding them, ff: commits changing a file less than an hour
+//                       after a teammate did, tor: most folders touched in one UTC day (see reworkHabits() in lib/rework.mjs) } }
+//   ft               [unix, login, path] of the first Kotlin test file of the repo (app/src/test or androidTest), or null
 //   kt               [[unix, production files added, test files added, production lines added, test lines added]] per PR merge
 //                    (or direct push) that changed the Kotlin files of app/src, oldest first; negative = removed
 //                    (see kotlinChanges() in lib/files.mjs)
@@ -72,7 +75,7 @@ import { fromApiUser, learnFromApiCommits, people } from './lib/people.mjs';
 import { api, apiCalls, openPRDetails, prReviews } from './lib/github.mjs';
 import { fileGraph, kotlinChanges } from './lib/files.mjs';
 import { navigationGraph } from './lib/navigation.mjs';
-import { fileHabits } from './lib/habits.mjs';
+import { fileHabits, firstTestFile } from './lib/habits.mjs';
 import { composableAuthors, hotspots, readCommits } from './lib/repo.mjs';
 import { buildUnits } from './lib/screens.mjs';
 
@@ -113,6 +116,7 @@ async function main() {
     files,
     kt: kotlinChanges(branch),
     fx: fileHabits(branch, changes, composableAuthors(branch, files.p)),
+    ft: firstTestFile(changes),
   };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(data));

@@ -1,9 +1,11 @@
 // Per-person habits for the badges of the Activity tab: file changes (from readCommits() in lib/repo.mjs,
 // renames followed), deleted files and commit messages (from git log, merge commits excluded), and the
-// @Composable functions they wrote (composableAuthors() in lib/repo.mjs). Only counts, so data.json stays small.
+// @Composable functions they wrote (composableAuthors() in lib/repo.mjs), plus the rework habits of lib/rework.mjs.
+// Only counts, so data.json stays small. Also finds the first test file of the repo.
 
 import { git } from './env.mjs';
 import { resolve } from './people.mjs';
+import { reworkHabits } from './rework.mjs';
 
 const OOPS = /\b(oops|oups|typo|wip)\b|\bfix fix\b/i; // commit messages that admit a slip
 const OLD_DAYS = 30; // a file untouched for this long is "old" when someone changes it again
@@ -15,8 +17,9 @@ const folderOf = (f) => f.slice(0, f.lastIndexOf('/') + 1) || '/';
  * { login: { n: file changes, old: changes to a file nobody touched for OLD_DAYS days, mv: files renamed or moved,
  *   prod / test: changes in app/src/main / app/src/test + androidTest, dirs: distinct folders touched,
  *   top: changes in their most touched folder, rm: files deleted, msg: mean commit message length (characters),
- *   oops: commit messages matching OOPS, cmp: @Composable functions written (from `composables`) } }.
- * changes: [[unix, login, path, moved]], newest first (as git log lists them).
+ *   oops: commit messages matching OOPS, cmp: @Composable functions written (from `composables`),
+ *   boom, ff, tor: see reworkHabits() in lib/rework.mjs } }.
+ * changes: [[unix, login, path, moved, added, deleted]], newest first (as git log lists them).
  */
 export function fileHabits(branch, changes, composables) {
   const habits = {};
@@ -46,7 +49,14 @@ export function fileHabits(branch, changes, composables) {
     get(login).oops = texts.filter((m) => OOPS.test(m)).length;
   }
   for (const [login, n] of Object.entries(composables)) get(login).cmp = n;
+  for (const [login, rework] of Object.entries(reworkHabits([...changes].reverse()))) Object.assign(get(login), rework);
   return habits;
+}
+
+/** [unix, login, path] of the oldest change to a Kotlin test file (its creation, since renames are followed), or null. */
+export function firstTestFile(changes) {
+  const first = changes.findLast(([, , file]) => isTest(file) && file.endsWith('.kt'));
+  return first ? first.slice(0, 3) : null;
 }
 
 /**

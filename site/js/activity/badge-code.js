@@ -1,5 +1,6 @@
 // Code badges of the Activity tab: who wrote what is in the code today (git blame of every Kotlin file,
-// D.hotspots) and who created the screens (initial author of the files on main, D.units).
+// D.hotspots), who created the screens (initial author of the files on main, D.units) and how people move through
+// the files (D.fx).
 // Returns badge definitions for badges() in ./badges.js.
 
 import { fmtNum, plural } from '../core/utils.js';
@@ -48,6 +49,16 @@ function ownedFiles() {
   return out;
 }
 
+/** { login: most other production files using one production file of which they wrote the most lines (git blame) }. */
+function gravity() {
+  const out = {};
+  for (const f of D.hotspots.filter((h) => !isTest(h.f) && h.authors.length)) {
+    const login = f.authors[0].login;
+    out[login] = Math.max(out[login] || 0, f.uses);
+  }
+  return out;
+}
+
 /** { login: value(their file habits, D.fx) } for the people with at least `min` file changes; value may return null. */
 const habits = (value, min = 1) => Object.fromEntries(Object.entries(D.fx || {}).map(([login, h]) => [login, h.n < min ? null : value(h)]));
 
@@ -82,6 +93,12 @@ export function codeBadges() {
     ['☁️', 'Firebase fan', 'most lines in today\'s *Firebase* files (git blame)', blameLines((f) => /Firebase[^/]*$/.test(f)), linesText],
     ['🧩', 'Composable addict', 'most @Composable functions in today\'s code (git blame)', habits((h) => h.cmp),
       (n) => plural(n, 'composable')],
+    ['🪃', 'Boomerang', 'most lines they deleted within 7 days of adding them to the same file', habits((h) => h.boom), linesText],
+    ['🧯', 'Firefighter', 'most commits changing a file less than an hour after a teammate changed it', habits((h) => h.ff),
+      (n) => plural(n, 'commit')],
+    ['🌪️', 'Tornado', 'most different folders touched in a single day', habits((h) => h.tor), (n) => plural(n, 'folder')],
+    ['🪐', 'Gravity', 'wrote most of the production file used by the most other files', gravity(),
+      (n) => `used by ${plural(n, 'file')}`],
     ['🧳', 'Nomad', 'contributed to the most different screens (Screens tab)', screensTouched(), (n) => plural(n, 'screen')],
   ];
 }

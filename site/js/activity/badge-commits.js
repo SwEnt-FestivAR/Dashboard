@@ -61,23 +61,6 @@ function hourSpread(times) {
   return (Math.sqrt(-2 * Math.log(r)) * 24) / (2 * Math.PI);
 }
 
-/**
- * Badges of single commits of the repo that can no longer change hands, oldest first: the very first one and one
- * jubilee per milestone reached (100, 500, 1000, then every 1000). The value is the commit time, shown as a date.
- */
-export function milestoneBadges(all) {
-  const sorted = [...all].sort((a, b) => a.t - b.t);
-  if (!sorted.length) return [];
-  const badge = (icon, title, rule, c) => [icon, title, rule, { [c.a]: c.t }, fmtDate];
-  const milestones = [100, 500];
-  for (let n = 1000; n <= sorted.length; n += 1000) milestones.push(n);
-  return [
-    badge('🐣', 'Founder', 'wrote the very first commit of the repo', sorted[0]),
-    ...milestones.filter((n) => n <= sorted.length)
-      .map((n) => badge('🎉', `Commit #${fmtNum(n)}`, `wrote the ${fmtNum(n)}th commit of the repo`, sorted[n - 1])),
-  ];
-}
-
 /** Mean hour of a person's first commit of the day, days starting at 5:00 (night commits belong to the evening). */
 function firstCommitHour(cs) {
   if (cs.length < MIN_COMMITS) return null;
@@ -110,6 +93,32 @@ function lineShare(cs) {
   const add = cs.reduce((s, c) => s + c.add, 0), del = cs.reduce((s, c) => s + c.del, 0);
   return add + del < MIN_LINES ? null : add / (add + del);
 }
+
+/** True for a "mirror" time of the day: 11:11, 12:21 (palindrome) or 12:34 (four digits in a row). */
+function isMirror(t) {
+  const d = new Date(t * 1000);
+  const [h, m] = [d.getHours(), d.getMinutes()];
+  const digits = [...`${String(h).padStart(2, '0')}${String(m).padStart(2, '0')}`].map(Number);
+  const run = digits.every((x, i) => !i || x === digits[i - 1] + 1);
+  return h === m || digits.join('') === [...digits].reverse().join('') || run;
+}
+
+/** Seconds between the time of day and midnight, before or after it. */
+function fromMidnight(t) {
+  const sec = t - dayStart(t);
+  return Math.min(sec, DAY - sec);
+}
+
+/** { login: weekday × hour slots in which they are the only person who ever committed }. */
+function lonelySlots(commits) {
+  const slot = (t) => `${weekdayOf(t)} ${Math.floor(hourOf(t))}`;
+  const authors = {};
+  for (const c of commits) (authors[slot(c.t)] ||= new Set()).add(c.a);
+  return countBy(Object.values(authors).filter((s) => s.size === 1).map((s) => [...s][0]));
+}
+
+/** "23:59:58" from a unix time, local. */
+const timeOfDay = (t) => new Date(t * 1000).toLocaleTimeString('en-GB');
 
 /** { author: time } of the latest commit of the repo, bots included (a bot's commit hides the badge); {} if none. */
 function lastWord(all) {
@@ -160,6 +169,12 @@ export function commitBadges(commits) {
     ['⚖️', 'Tightrope walker', `lines added and deleted the closest to 50/50 (${fmtNum(MIN_LINES)}+ lines)`,
       perAuthor(commits, (cs) => (lineShare(cs) == null ? null : Math.abs(lineShare(cs) - 0.5))),
       (v, login) => `${Math.round(lineShare(commits.filter((c) => c.a === login)) * 100)}% added`, true],
+    ['🎰', 'Jackpot', 'most commits at a mirror time (11:11, 12:21, 12:34…)', count(isMirror), commitsText],
+    ['🕛', 'Midnight strike', 'commit the closest to midnight, before or after',
+      perAuthor(commits, (cs) => Math.min(...cs.map((c) => fromMidnight(c.t)))),
+      (v, login) => timeOfDay(commits.find((c) => c.a === login && fromMidnight(c.t) === v).t), true],
+    ['👻', 'Ghost', 'most weekday × hour slots where nobody else ever committed', lonelySlots(commits),
+      (n) => plural(n, 'lonely hour')],
     ['🏁', 'Last word', 'wrote the latest commit of the repo', lastWord(D.commits), fmtDate],
   ];
 }
