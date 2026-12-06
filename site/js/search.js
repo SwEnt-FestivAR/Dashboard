@@ -1,4 +1,4 @@
-// Global search palette (Ctrl+K, Cmd+K or "/"): screens, people, open PRs and issues.
+// Global search palette (Ctrl+K, Cmd+K or "/"): screens, people, and every PR and issue (open, merged or closed).
 // Screens and people open in the dashboard ("#screens/<key>", "#person/<login>"); PRs and issues open on GitHub.
 
 import { $, $$, esc, norm } from './core/utils.js';

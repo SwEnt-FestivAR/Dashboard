@@ -1,4 +1,5 @@
-// Data read from the FestivAR clone with git and the file system: commits and hotspots.
+// Data read from the FestivAR clone with git and the file system: commits (with when they landed on the default
+// branch), hotspots with their line owners, and git blame counts per author (composables, oldest line).
 
 import fs from 'node:fs';
 import path from 'node:path';

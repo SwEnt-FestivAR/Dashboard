@@ -1,7 +1,7 @@
 // Code tab: every Kotlin file as a graph and a list, with what each one uses and what uses it; the app's
-// navigation graph; and hotspots, i.e. files with a lot of recent activity that are also complex (the best
-// refactoring candidates; score computed in scripts/lib/repo.mjs), with their main owner (click to see every author)
-// and a warning when one person owns almost everything.
+// navigation graph; and hotspots, i.e. files ranked by how many files use them, their recent activity and their
+// size (score computed in hotspots() of scripts/lib/repo.mjs), with their main owner (click to see every author)
+// and a warning when one person wrote most of their lines.
 
 import { $, $$, esc, plural, sumBy } from '../core/utils.js';
 import { D, P, ago, repoUrl } from '../core/store.js';

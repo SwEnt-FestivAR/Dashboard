@@ -1,10 +1,10 @@
 // Activity tab: what each contributor does, one color per person (see color() in core/store.js), bots left out.
-// Unlike the rest of the site, commits and lines are dated by when they were WRITTEN, not by when their PR was
-// merged, so the charts show when people actually work. It holds fun badges (a count per person, then fixed and live ones), profile radars, stacked daily areas
-// (commits, PRs opened and closed, line comments, lines changed), scatters of every commit, a cumulative race
-// with a replay, who wrote today's Kotlin code (git blame), commit clocks (hours of the day, minutes of the hour,
-// days of the week) and a weekday × hour heatmap per person. Line comments, reviews and review badges need the
-// review data. The charts are drawn by activity/charts.js and activity/clocks.js.
+// Unlike most of the site, commits and lines are dated by when they were WRITTEN, not by when their PR was merged,
+// so the charts show when people actually work. It holds fun badges (a count per person, then fixed and live ones),
+// profile radars, stacked daily areas (commits, PRs opened and closed, line comments, lines changed), scatters of
+// every commit, a cumulative race with a replay, who wrote today's Kotlin code (git blame), commit clocks (hours of
+// the day, minutes of the hour, days of the week) and a weekday × hour heatmap per person. Line comments, reviews
+// and review badges need the review data. The charts are drawn by activity/charts.js and activity/clocks.js.
 
 import { $, seg, ts, uniq } from '../core/utils.js';
 import { D, P, nameOf } from '../core/store.js';
