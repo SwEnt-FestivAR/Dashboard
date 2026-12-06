@@ -409,11 +409,11 @@
  },
  {
   "d": "2026-12-06",
-  "prsOpen": 27,
+  "prsOpen": 28,
   "prsDraft": 8,
   "issuesOpen": 243,
   "issuesUnassigned": 49,
-  "issuesClosed": 423,
+  "issuesClosed": 424,
   "screens": {
    "planned": 1,
    "in-dev": 28,
