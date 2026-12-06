@@ -21,6 +21,9 @@ function titleLengths() {
   return Object.fromEntries(Object.entries(lengths).map(([login, ls]) => [login, ls.length < MIN_PRS ? null : mean(ls)]));
 }
 
+/** { login: field of their commit-message habits (D.fx, see fileHabits() in scripts/lib/habits.mjs) }. */
+const messageHabit = (field) => Object.fromEntries(Object.entries(D.fx || {}).map(([login, h]) => [login, h[field]]));
+
 /** Badge definitions: [icon, title, rule, { login: value }, format, lowest wins?]. */
 export function titleBadges() {
   const prsText = (n) => plural(n, 'PR');
@@ -34,10 +37,11 @@ export function titleBadges() {
     ['🔠', 'CAPS LOCK', 'most PR and issue titles with a word in CAPITALS', countBy(shouted), (n) => plural(n, 'title')],
     ['🐞', 'Bug hunter', 'most PRs with "fix" or "bug" in the title', prTitles(BUG), prsText],
     ['♻️', 'Refactorer', 'most PRs with "refactor" or "clean" in the title', prTitles(REFACTOR), prsText],
-    ['📣', 'Storyteller', 'longest commit messages on average',
-      Object.fromEntries(Object.entries(D.fx || {}).map(([login, h]) => [login, h.msg])), chars],
-    ['😅', 'Oops', 'most commit messages with "oops", "typo", "wip" or "fix fix"',
-      Object.fromEntries(Object.entries(D.fx || {}).map(([login, h]) => [login, h.oops])), (n) => plural(n, 'commit')],
+    ['📣', 'Storyteller', 'longest commit messages on average', messageHabit('msg'), chars],
+    ['😅', 'Oops', 'most commit messages with "oops", "typo", "wip" or "fix fix"', messageHabit('oops'), (n) => plural(n, 'commit')],
+    ['🦋', 'Shapeshifter', 'most different prefixes in their commit messages (feat:, fix:, refactor:, test:…)', messageHabit('pfx'),
+      (n) => plural(n, 'prefix', 'prefixes')],
+    ['👯', 'Pair programmer', 'most commits with a Co-authored-by trailer', messageHabit('pair'), (n) => plural(n, 'commit')],
     ['✨', 'Feature machine', 'most PRs with "add", "feat" or "implement" in the title', prTitles(FEATURE), prsText],
   ];
 }

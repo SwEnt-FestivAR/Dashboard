@@ -71,15 +71,31 @@ const LANDING_SLACK = 60; // seconds between a PR's merged_at and the time of it
 const MIN_WIZARD_LINES = 100; // below this, a ratio of deleted to added lines says nothing
 const BUG = /\bbugs?\b/i;
 
-/** Number of commits each merged PR brought to main: the commits whose `landed` time is its merge commit's. */
-function commitsPerPR() {
-  const landed = countBy(D.commits.map((c) => c.landed).filter(Boolean));
-  const times = Object.keys(landed).map(Number);
+/**
+ * (PR) => the commits it brought to main: those whose `landed` time is its merge commit's. [] when not found, e.g. a
+ * PR whose commits were all already on main.
+ */
+function commitsOfPR() {
+  const byLanding = new Map();
+  for (const c of D.commits.filter((x) => x.landed)) {
+    if (!byLanding.has(c.landed)) byLanding.set(c.landed, []);
+    byLanding.get(c.landed).push(c);
+  }
+  const times = [...byLanding.keys()];
   return (p) => {
     const merge = ts(p.m);
     const near = times.find((t) => Math.abs(t - merge) <= LANDING_SLACK);
-    return near ? landed[near] : null;
+    return near ? byLanding.get(near) : [];
   };
+}
+
+/** { login: longest time an issue assigned to them stayed open before being closed as completed }. */
+function coldCases() {
+  const out = {};
+  for (const i of D.issues.filter(isCompleted)) {
+    for (const login of i.as) out[login] = Math.max(out[login] || 0, ts(i.cl) - ts(i.c));
+  }
+  return out;
 }
 
 /** Bug issues: a "bug" label or the word bug in the title. */
@@ -92,7 +108,8 @@ export function prBadges() {
   const prsText = (n) => plural(n, 'PR');
   const reviews = reviewerStats();
   const fromReviews = (value) => Object.fromEntries(reviews.map((s) => [s.login, value(s)]));
-  const commitCount = commitsPerPR();
+  const commitsOf = commitsOfPR();
+  const burn = (p) => ts(p.m) - Math.min(ts(p.m), ...commitsOf(p).map((c) => c.t)); // 0 without commits of its own
   const saviors = D.prs.filter((p) => firstReviewWait(p) > SAVE_AFTER).map((p) => peerReviews(p)[0].login);
   return [
     ['🚀', 'Speedrun', 'PR merged the fastest after being opened', perAuthor(merged, (ps) => Math.min(...ps.map(openToMerge))),
@@ -106,7 +123,9 @@ export function prBadges() {
     ['📝', 'Eternal draft', 'most time spent in draft, all PRs together', perAuthor(() => true, (ps) => ps.reduce((s, p) => s + draftTime(p), 0)),
       fmtDuration],
     ['🥃', 'One-shot', 'most merged PRs made of a single commit',
-      perAuthor(merged, (ps) => ps.filter((p) => commitCount(p) === 1).length), prsText],
+      perAuthor(merged, (ps) => ps.filter((p) => commitsOf(p).length === 1).length), prsText],
+    ['🕯️', 'Slow burn', 'longest time between the first commit of a merged PR and its merge',
+      perAuthor(merged, (ps) => Math.max(...ps.map(burn))), fmtDuration],
     ['🧙', 'Wizard', `most lines deleted per line added in one merged PR (${MIN_WIZARD_LINES}+ lines)`,
       perAuthor((p) => sized(p) && lines(p) >= MIN_WIZARD_LINES, (ps) => Math.max(...ps.map((p) => p.del / Math.max(1, p.add)))),
       (v) => `${v.toFixed(1)} deleted per line added`],
@@ -129,6 +148,7 @@ export function prBadges() {
     ['⚡', 'Flash', 'fastest median answer to a review request', fromReviews((s) => s.medianAnswer), duration, true],
     ['🐛', 'Exterminator', 'most issues closed as completed, credited to every assignee',
       countBy(D.issues.filter(isCompleted).flatMap((i) => i.as)), (n) => plural(n, 'issue')],
+    ['🗄️', 'Cold case', 'solved the issue that stayed open the longest, credited to every assignee', coldCases(), fmtDuration],
     ['🏷️', 'Labeler', 'most different labels on the issues assigned to them', labelsByAssignee(), (n) => plural(n, 'label')],
     ['🕵️', 'Detective', 'most bug issues they opened that someone else solved',
       countBy(D.issues.filter((i) => isBug(i) && isCompleted(i) && i.as.length && !i.as.includes(i.by)).map((i) => i.by).filter(isHuman)),

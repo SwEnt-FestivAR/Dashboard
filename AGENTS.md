@@ -36,7 +36,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
 │   │   ├── repo.mjs             commits, hotspots with their line owners, composables and oldest line per author (git log, git blame, files)
 │   │   ├── habits.mjs           per-person habits for the Activity badges (files, deletions, commit messages, parts of the app, blame counts)
 │   │   ├── rework.mjs           per-person rework habits for the badges (boomerang lines, firefighter commits, widest day)
-│   │   ├── firsts.mjs           first moments for the fixed badges (first test file, first merge of main, first labels)
+│   │   ├── firsts.mjs           first moments for the fixed badges (first test file, first merge of main, first revert, first labels)
 │   │   ├── files.mjs            file graph: every Kotlin file and which files it uses; Kotlin files and lines added per PR merge
 │   │   ├── navigation.mjs       navigation graph and bottom bar (from the NavGraph, Navigator and BottomBar files), who wrote its links
 │   │   └── screens.mjs          screen units from main, open PRs and all branches, with tests

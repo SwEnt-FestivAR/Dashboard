@@ -54,14 +54,17 @@
 //                    { login: { n: file changes, old: changes to a file untouched for 30+ days, mv: files renamed or moved,
 //                       prod, test: changes in app/src/main and in the test folders, dirs: distinct folders touched,
 //                       top: changes in their most touched folder, rm: files deleted, msg: mean commit message length,
-//                       oops: commit messages with "oops", "typo", "wip"…, cmp: @Composable functions written (git blame),
+//                       oops: commit messages with "oops", "typo", "wip"…, pfx: distinct commit message prefixes (feat:, fix:…),
+//                       pair: commits with a Co-authored-by trailer, cc: files created in a folder someone else created,
+//                       cmp: @Composable functions written (git blame),
 //                       boom: lines they deleted within 7 days of adding them, ff: commits changing a file less than an hour
 //                       after a teammate did, tor: most folders touched in one UTC day (see reworkHabits() in lib/rework.mjs),
 //                       lay: parts of the app touched (ui/map, model/event…, test), dino: unix of their oldest line still
 //                       in the Kotlin files, nav: navigate() / popBackStack() calls they wrote in navigation/ (git blame) } }
 //   first            first moments of the repo (see lib/firsts.mjs), each null when it never happened:
 //                    { test: [unix, login, path] of the first Kotlin test file, merge: [unix, login] of the first merge of the
-//                      default branch into another branch, issue / pr: [unix, login] of the first label put on an issue / a PR }
+//                      default branch into another branch, revert: [unix, login] of the first commit whose subject starts
+//                      with "Revert", issue / pr: [unix, login] of the first label put on an issue / a PR }
 //   kt               [[unix, production files added, test files added, production lines added, test lines added]] per PR merge
 //                    (or direct push) that changed the Kotlin files of app/src, oldest first; negative = removed
 //                    (see kotlinChanges() in lib/files.mjs)
@@ -80,7 +83,7 @@ import { api, apiCalls, openPRDetails, prReviews } from './lib/github.mjs';
 import { fileGraph, kotlinChanges } from './lib/files.mjs';
 import { navigationAuthors, navigationGraph } from './lib/navigation.mjs';
 import { fileHabits } from './lib/habits.mjs';
-import { firstLabels, firstMainMerge, firstTestFile } from './lib/firsts.mjs';
+import { firstLabels, firstMainMerge, firstRevert, firstTestFile } from './lib/firsts.mjs';
 import { composableAuthors, hotspots, oldestLines, readCommits } from './lib/repo.mjs';
 import { buildUnits } from './lib/screens.mjs';
 
@@ -123,7 +126,7 @@ async function main() {
     fx: fileHabits(branch, changes, {
       cmp: composableAuthors(branch, files.p), dino: oldestLines(branch, files.p), nav: navigationAuthors(branch, allFiles),
     }),
-    first: { test: firstTestFile(changes), merge: firstMainMerge(branch), ...(await firstLabels()) },
+    first: { test: firstTestFile(changes), merge: firstMainMerge(branch), revert: firstRevert(branch), ...(await firstLabels()) },
   };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(data));

@@ -104,6 +104,7 @@ export function codeBadges() {
       (n) => plural(n, 'part')],
     ['🧭', 'Pathfinder', 'most navigate() and popBackStack() calls in today\'s navigation code (git blame)',
       habits((h) => h.nav), (n) => plural(n, 'link')],
+    ['🐈', 'Copycat', 'most files created in a folder someone else created', habits((h) => h.cc), (n) => plural(n, 'file')],
     ['🧳', 'Nomad', 'contributed to the most different screens (Screens tab)', screensTouched(), (n) => plural(n, 'screen')],
   ];
 }

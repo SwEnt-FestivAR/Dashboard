@@ -1,5 +1,6 @@
 // First moments of the repo for the fixed badges of the Activity tab: the first test file, the first merge of the
-// default branch into a feature branch (the first conflict to settle) and the first label put on an issue and on a PR.
+// default branch into a feature branch (the first conflict to settle), the first revert and the first label put on an
+// issue and on a PR.
 
 import { git } from './env.mjs';
 import { fromApiUser, resolve } from './people.mjs';
@@ -14,19 +15,25 @@ export function firstTestFile(changes) {
   return first ? first.slice(0, 3) : null;
 }
 
-/**
- * [unix, login] of the oldest merge of the default branch into another one ("Merge branch 'main' into …" or
- * "Merge remote-tracking branch 'origin/main' into …"), reachable from the default branch; null if none.
- */
-export function firstMainMerge(branch) {
-  const log = git('log', branch, '--merges', '--reverse', '--format=%H%x1f%an%x1f%ae%x1f%at%x1f%s');
-  const re = new RegExp(`^Merge (remote-tracking )?branch '(origin/)?${branch}' into `);
+/** [unix, login] of the oldest commit reachable from the branch whose subject matches `re` (git log `options`), or null. */
+function firstSubject(branch, options, re) {
+  const log = git('log', branch, ...options, '--reverse', '--format=%H%x1f%an%x1f%ae%x1f%at%x1f%s');
   for (const line of log.split('\n').filter(Boolean)) {
     const [sha, name, email, at, subject] = line.split('\x1f');
     if (re.test(subject)) return [Number(at), resolve(name, email, sha)];
   }
   return null;
 }
+
+/**
+ * [unix, login] of the oldest merge of the default branch into another one ("Merge branch 'main' into …" or
+ * "Merge remote-tracking branch 'origin/main' into …"), reachable from the default branch; null if none.
+ */
+export const firstMainMerge = (branch) =>
+  firstSubject(branch, ['--merges'], new RegExp(`^Merge (remote-tracking )?branch '(origin/)?${branch}' into `));
+
+/** [unix, login] of the oldest commit (merges excluded) whose subject starts with "Revert", as git revert writes it, or null. */
+export const firstRevert = (branch) => firstSubject(branch, ['--no-merges'], /^Revert\b/);
 
 /**
  * { issue: [unix, login], pr: [unix, login] } of the first "labeled" event on an issue and on a PR (null when none),

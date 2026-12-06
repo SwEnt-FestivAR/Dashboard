@@ -85,6 +85,19 @@ function weeklyVariation(cs) {
   return Math.sqrt(mean(weeks.map((n) => (n - avg) ** 2))) / avg;
 }
 
+/** Most commits in one night, between midnight and 5:00. */
+function nightMarathon(cs) {
+  const nights = countBy(cs.filter((c) => hourOf(c.t) < 5).map((c) => dayStart(c.t)));
+  return Math.max(0, ...Object.values(nights));
+}
+
+/** True for a prime number. */
+function isPrime(n) {
+  if (n < 2) return false;
+  for (let d = 2; d * d <= n; d++) if (n % d === 0) return false;
+  return true;
+}
+
 /** Map of day start -> sum of value(commit) over the commits of that day. */
 const perDay = (cs, value) => cs.reduce((days, c) => days.set(dayStart(c.t), (days.get(dayStart(c.t)) || 0) + value(c)), new Map());
 
@@ -111,6 +124,8 @@ export function commitBadges(commits) {
   return [
     ['🦉', 'Night owl', 'most commits between midnight and 5:00', between(0, 5), commitsText],
     ['🧛', 'Vampire', 'most commits between 2:00 and 4:00', between(2, 4), commitsText],
+    ['🌙', 'Night shift marathon', 'most commits in a single night, between midnight and 5:00', perAuthor(commits, nightMarathon),
+      (n) => `${commitsText(n)} in one night`],
     ['🐦', 'Early bird', 'most commits between 5:00 and 9:00', between(5, 9), commitsText],
     ['🍝', 'Lunch break', 'most commits between 12:00 and 13:30', between(12, 13.5), commitsText],
     ['🥱', 'Monday blues', `smallest share of commits on Mondays (${MIN_COMMITS}+ commits)`, perAuthor(commits, mondayShare),
@@ -145,6 +160,10 @@ export function commitBadges(commits) {
       (v, login) => `${Math.round(lineShare(commits.filter((c) => c.a === login)) * 100)}% added`, true],
     ['🧮', 'Accountant', 'most commits with a round number of lines changed (10, 20, 50, 100…)',
       perAuthor(commits, (cs) => cs.filter((c) => c.add + c.del >= 10 && (c.add + c.del) % 10 === 0).length), commitsText],
+    ['🎒', 'Packer', 'most files touched by a single commit', perAuthor(commits, (cs) => Math.max(...cs.map((c) => c.files))),
+      (n) => plural(n, 'file')],
+    ['🔢', 'Prime time', 'most commits with a prime number of lines changed (2, 3, 5, 7, 11…)',
+      perAuthor(commits, (cs) => cs.filter((c) => isPrime(c.add + c.del)).length), commitsText],
     ['🏁', 'Last word', 'wrote the latest commit of the repo', lastWord(D.commits), fmtDate],
   ];
 }
