@@ -15,7 +15,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
   - The site is plain HTML, CSS, and native ES modules, plus Chart.js loaded from cdnjs as a global `Chart`.
   - The data script uses only Node built-ins (Node 20+).
   - Keep it that way unless the user explicitly asks otherwise.
-- The site has 10 tabs (Contributors, This week, Screens, Open PRs, Reviews, Milestones, Code, Trends, Activity, and the hidden Profile page), a Ctrl+K search, and is built from three JSON files: the generated `data.json`, the hand-edited `status.json` and the daily `history.json` (from the `data` branch).
+- The site has 10 tabs (Contributors, This week, Screens, Open PRs, Reviews, Milestones, Code, Trends, Activity, and the hidden Profile page), a Ctrl+K search, and is built from four JSON files: the generated `data.json`, the hand-edited `status.json`, and from the `data` branch the daily `history.json` and `badges.json` (when each badge first appeared).
 
 ## 2. File organization
 
@@ -41,6 +41,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
 │   │   ├── navigation.mjs       navigation graph and bottom bar (from the NavGraph, Navigator and BottomBar files), who wrote its links
 │   │   └── screens.mjs          screen units from main, open PRs and all branches, with tests
 │   ├── snapshot.mjs             writes today's counts to history.json (data branch, last build of the day wins); reuses site/js/screens/units.js
+│   ├── badge-dates.mjs          writes when each badge first appeared to badges.json (data branch); reuses site/js/activity/badges.js
 │   └── serve.mjs                local static server (http://localhost:8080)
 └── site/                        everything that gets published
     ├── index.html               shell only: top bar, empty <nav>, empty <main>, script tags
@@ -100,9 +101,9 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
             └── person.js        profile page, hidden from the nav, route #person/<login>
 ```
 
-`.gitignore` lists them. Generated, git-ignored, **never committed**: `site/data.json`, `site/status.json` (copied at deploy time), `site/history.json` (copied from the `data` branch at deploy time), `festivar/` (the clone) and `.cache/`.
+`.gitignore` lists them. Generated, git-ignored, **never committed**: `site/data.json`, `site/status.json` (copied at deploy time), `site/history.json` and `site/badges.json` (copied from the `data` branch at deploy time), `festivar/` (the clone) and `.cache/`.
 
-**The `data` branch** is an orphan branch holding only `history.json`, one small snapshot per day. Only the workflow writes it (`scripts/snapshot.mjs`, then a commit by `github-actions[bot]`). Never merge it into `main`, and never edit it by hand except to fix a corrupted entry. If you add a field to the snapshot, the site must still handle older entries that lack it.
+**The `data` branch** is an orphan branch holding only `history.json`, one small snapshot per day, and `badges.json`, the date each badge title first appeared (for the NEW sticker of the Activity tab). Only the workflow writes it (`scripts/snapshot.mjs` and `scripts/badge-dates.mjs`, then a commit by `github-actions[bot]`). Never merge it into `main`, and never edit it by hand except to fix a corrupted entry. If you add a field to the snapshot, the site must still handle older entries that lack it.
 
 ### Dependency direction
 
@@ -128,7 +129,7 @@ GitHub REST API (commits, pulls, issues,    ├─> scripts/fetch-data.mjs ─> 
 GitHub GraphQL (reviews, PR sizes, issue    │                                             │
   reopenings; only with GITHUB_TOKEN)      ─┘                                             │
 status.json (manual, this repo) ──────────────────────────────────────────────────────────┤
-history.json (data branch, written by scripts/snapshot.mjs) ──────────────────────────────┘
+history.json, badges.json (data branch, see scripts/snapshot.mjs, badge-dates.mjs) ───────┘
 ```
 
 ### Runtime (site/js)
@@ -178,7 +179,7 @@ export default {
 - **User stories vs tasks** (`isUserStory` in `week/issues.js`): an issue is a user story if it has the "user story" label or a title starting with `US-<number>`; every other issue is a task.
 - **Issues of a screen** (`unitIssues`) = open issues whose normalized title contains the screen key, plus the numbers listed in `status.json → screens[id].issues`.
 - **Planned screens** (`plannedUnits`) are derived in the browser, in the Screens tab `setup()`, from open issue titles such as "… the X Screen/ViewModel". One is created only when no unit named X exists yet. When a PR creates the file, the real unit replaces it automatically.
-- **Site modules shared with Node**: `scripts/snapshot.mjs` imports `site/js/core/store.js` and `site/js/screens/units.js`, so the history uses exactly the same status rules as the Screens tab. Keep those two modules (and what they import) free of DOM access at import time: touch `document` only inside functions.
+- **Site modules shared with Node**: `scripts/snapshot.mjs` imports `site/js/core/store.js` and `site/js/screens/units.js`, so the history uses exactly the same status rules as the Screens tab, and `scripts/badge-dates.mjs` imports `site/js/activity/badges.js`, so it dates exactly the badges the Activity tab shows. Keep those modules (and everything they import, including the `badge-*.js` files) free of DOM access at import time: touch `document` only inside functions.
 - **Weeks** run from **Friday 12:00 to the next Friday 12:00**, in the viewer's local time (`WEEK_START` in `core/utils.js`). Always group by week with `weekStart(t)` and move between weeks with `addWeeks(t, n)` (never `± 7 * DAY`, which drifts by an hour at daylight-saving changes). The This week tab, the "Approved this week" kanban column, the weekly charts, the "First one in" and "Week n opener" badges and the columns of the profile calendar all follow this.
 - **Commit dates**: commits and lines count when they reached the default branch (`landed`, their PR merge) in the weekly charts of Contributors and in the daily charts of Trends. Everywhere else they use the time the commit was written (`t`), to show when people actually work: the Activity tab, the badges, the commit heatmap of Trends, the per-person totals of Contributors (period filter), the "Most active" list of This week and the profile calendar.
 - **"Now"** is `NOW` = `data.generatedAt`, never `Date.now()`. Ages and periods are relative to the last data refresh. (Exception: the `since` date written by the status dialog is today's date.)

@@ -1,5 +1,6 @@
 # Builds site/data.json from FestivAR (read-only), adds today's snapshot to the history kept on the
-# `data` branch of this repo, and publishes site/ to GitHub Pages.
+# `data` branch of this repo, dates the badges that appeared (badges.json, same branch), and publishes site/ to
+# GitHub Pages.
 # Requires Settings -> Pages -> Source = "GitHub Actions" on this repo.
 name: Build & deploy dashboard
 
@@ -55,10 +56,15 @@ jobs:
           node scripts/snapshot.mjs history/history.json site/data.json status.json
           cp history/history.json site/history.json
 
+      - name: Date the new badges
+        run: |
+          node scripts/badge-dates.mjs history/badges.json site/data.json
+          cp history/badges.json site/badges.json
+
       - name: Save the history
         working-directory: history
         run: |
-          git add history.json
+          git add history.json badges.json
           git -c user.name="github-actions[bot]" -c user.email="41898283+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Snapshot $(date -u +%F)" || exit 0  # nothing changed since the last run today
           git push origin HEAD:data

@@ -4,8 +4,10 @@
 // [icon, title, rule, { login: value }, format(value, login), lowest wins?]. A pair is written "loginA loginB".
 // Badges are either live (a record anyone can still beat, so the winner may change at the next refresh) or fixed
 // (a single past moment, such as the first commit or commit #500, which nobody can take away).
+// A badge first shown less than NEW_DAYS ago (dates from badges.json, see scripts/badge-dates.mjs) wears a NEW sticker.
 
-import { P, nameOf } from '../core/store.js';
+import { DAY } from '../core/utils.js';
+import { NOW, P, nameOf } from '../core/store.js';
 import { avatar } from '../core/ui.js';
 import { clockBadges } from './badge-clock.js';
 import { commitBadges } from './badge-commits.js';
@@ -13,6 +15,8 @@ import { firstBadges } from './badge-firsts.js';
 import { codeBadges } from './badge-code.js';
 import { prBadges } from './badge-prs.js';
 import { titleBadges } from './badge-titles.js';
+
+const NEW_DAYS = 3; // how long a badge stays marked as new after it first appeared
 
 /** [key, value] of the best value; null, bots, and 0 (unless the lowest wins) never win. Null when nobody qualifies. */
 function winner(values, lowest) {
@@ -49,8 +53,12 @@ export function badgeTallyHtml({ live, fixed }, logins) {
 </div>`).join('');
 }
 
-/** HTML of the badge cards. */
-export const badgesHtml = (list) => list.map((b) => `<div class="badge">
+/**
+ * HTML of the badge cards. `firstSeen` = { title: unix when the badge first appeared } (badges.json); a badge seen
+ * for the first time less than NEW_DAYS before NOW gets a NEW sticker. Titles missing from it are never new.
+ */
+export const badgesHtml = (list, firstSeen) => list.map((b) => `<div class="badge">
+  ${firstSeen[b.title] > NOW - NEW_DAYS * DAY ? '<span class="badge-new" title="New badge">NEW</span>' : ''}
   <div class="badge-icon">${b.icon}</div>
   <div><b>${b.title}</b><div class="muted small">${b.rule}</div>
     ${b.logins.map(who).join('')}<span class="pill info">${b.value}</span></div>

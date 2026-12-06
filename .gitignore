@@ -3,3 +3,4 @@ site/data.json
 site/status.json
 .cache/
 site/history.json
+site/badges.json

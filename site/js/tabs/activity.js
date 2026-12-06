@@ -20,7 +20,18 @@ import { PROFILE_DIAL, profiles } from '../activity/profiles.js';
 const state = {
   race: 'commits', // what the race chart adds up: 'commits' or 'lines'
   raceChart: null, // the race as last drawn, for the replay button
+  firstSeen: null, // { badge title: unix when it first appeared } from badges.json, loaded on the first render
 };
+
+/** badges.json, written by scripts/badge-dates.mjs on the deployed site; {} when it is missing (locally). */
+async function loadFirstSeen() {
+  try {
+    const res = await fetch('badges.json', { cache: 'no-cache' });
+    return res.ok ? await res.json() : {};
+  } catch {
+    return {}; // no badge dates published: no badge is marked as new
+  }
+}
 
 // Clock sections, in page order: [key of DIALS, what is favorite, per what].
 const CLOCKS = [['hour', 'hours', 'hour of the day'], ['minute', 'minutes', 'minute of the hour'], ['day', 'days', 'day of the week']];
@@ -71,7 +82,8 @@ function setup() {
   $('#actReplay').addEventListener('click', () => replayRace(state.raceChart));
 }
 
-function render() {
+async function render() {
+  state.firstSeen ??= await loadFirstSeen();
   const human = (l) => l && !P(l).bot;
   const commits = D.commits.filter((c) => human(c.a));
   const prs = D.prs.filter((p) => human(p.a));
@@ -84,8 +96,8 @@ function render() {
   $('#actNotice').hidden = D.hasToken;
   const won = badges(commits);
   $('#actTally').innerHTML = badgeTallyHtml(won, logins);
-  $('#actBadges').innerHTML = badgesHtml(won.live);
-  $('#actFixedBadges').innerHTML = badgesHtml(won.fixed);
+  $('#actBadges').innerHTML = badgesHtml(won.live, state.firstSeen);
+  $('#actFixedBadges').innerHTML = badgesHtml(won.fixed, state.firstSeen);
   $('#actProfiles').innerHTML = personClocksHtml(logins, 'actProfile');
   drawPersonClocks(profiles(commits, logins), 'actProfile', PROFILE_DIAL);
   draw('actCommits', commits.map((c) => [c.t, c.a, 1]));
