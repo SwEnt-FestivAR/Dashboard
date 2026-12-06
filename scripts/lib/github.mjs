@@ -1,4 +1,4 @@
-// GitHub API access: REST (paginated, optionally cached) and GraphQL (PR reviews and sizes).
+// GitHub API access: REST (paginated, optionally cached) and GraphQL (PR reviews and sizes, issue reopenings).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -137,6 +137,31 @@ export async function prReviews() {
         .map((e) => [person(e.requestedReviewer.login), Date.parse(e.createdAt) / 1000]),
       ...readyAt(pr.timelineItems.nodes),
     };
+  }
+  return out;
+}
+
+const REOPENS_QUERY = `query($owner: String!, $name: String!, $cursor: String) {
+  repository(owner: $owner, name: $name) {
+    issues(first: 100, after: $cursor) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        number
+        timelineItems(itemTypes: [REOPENED_EVENT], first: 20) { nodes { ... on ReopenedEvent { actor { login __typename } } } }
+      }
+    }
+  }
+}`;
+
+/**
+ * { number: [login of whoever reopened it, once per reopening] } of the issues reopened at least once, through
+ * GraphQL (100 issues per call). Needs GITHUB_TOKEN. Reopenings by a deleted account (no actor) are skipped.
+ */
+export async function issueReopens() {
+  const out = {};
+  for (const issue of await graphqlNodes(REOPENS_QUERY, (repo) => repo.issues)) {
+    const actors = issue.timelineItems.nodes.map((e) => e.actor).filter(Boolean);
+    if (actors.length) out[issue.number] = actors.map((a) => person(a.login, null, a.__typename === 'Bot'));
   }
   return out;
 }

@@ -19,7 +19,7 @@
 //   repo, siteRepo   "owner/name" of FestivAR and of this dashboard repo
 //   branch           FestivAR default branch (e.g. "main")
 //   generatedAt      ISO date of the run; the site uses it as "now"
-//   hasToken         false = openPRs[].review and .ci are null, prs[].add, .del, .rv and .rq are missing
+//   hasToken         false = openPRs[].review and .ci are null, prs[].add, .del, .rv and .rq and issues[].ro are missing
 //   people           { login: { login, name, avatar, bot } }
 //   commits          [[unix, login, linesAdded, linesDeleted, landed, filesTouched], ...]  (merge commits excluded; landed =
 //                    unix when it reached the default branch, i.e. when its PR was merged, see landingTimes() in lib/repo.mjs)
@@ -30,7 +30,8 @@
 //                       rdy: unix when a PR opened as a draft was first marked ready for review (absent if never a draft) }]
 //                    add, del, rv, rq and rdy only exist when hasToken (they come from GraphQL, see prReviews() in lib/github.mjs)
 //   issues           [{ n, title, s, r: state_reason, c: created, cl: closed, by: who opened it, as: [assignees], ms: milestone title,
-//                       labels: [{name, color}] }]
+//                       labels: [{name, color}], ro: [login of whoever reopened it, once per reopening] }]
+//                    ro only exists when hasToken and the issue was reopened (see issueReopens() in lib/github.mjs)
 //   openPRs          [{ n, title, a, d, c, u: updated, branch, reviewers: [login], review: "none"|"commented"|"changes"|"approved"|null,
 //                       ci: "success"|"failure"|"pending"|"none"|null, files: [{f, s, add, del}], screens: ["feature/Key"] }]
 //   milestones       [{ title, state, due }] (open / closed counts are computed by the site from `issues`)
@@ -79,7 +80,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { OUT, REPO, SITE_REPO, SRC, TOKEN, git } from './lib/env.mjs';
 import { fromApiUser, learnFromApiCommits, people } from './lib/people.mjs';
-import { api, apiCalls, openPRDetails, prReviews } from './lib/github.mjs';
+import { api, apiCalls, issueReopens, openPRDetails, prReviews } from './lib/github.mjs';
 import { fileGraph, kotlinChanges } from './lib/files.mjs';
 import { navigationAuthors, navigationGraph } from './lib/navigation.mjs';
 import { fileHabits } from './lib/habits.mjs';
@@ -101,6 +102,7 @@ async function main() {
 
   const { commits, fileChanges, changes } = readCommits(branch);
   const reviews = TOKEN ? await prReviews() : {};
+  const reopens = TOKEN ? await issueReopens() : {};
   const prs = pulls.map((p) => ({
     n: p.number, title: p.title, a: fromApiUser(p.user), s: p.state, d: !!p.draft, c: p.created_at, m: p.merged_at, cl: p.closed_at,
     ...reviews[p.number],
@@ -108,7 +110,7 @@ async function main() {
   const issues = issuesRaw.filter((i) => !i.pull_request).map((i) => ({ // the issues endpoint also returns PRs
     n: i.number, title: i.title, s: i.state, r: i.state_reason, c: i.created_at, cl: i.closed_at, by: fromApiUser(i.user),
     as: (i.assignees || []).map(fromApiUser), ms: i.milestone?.title || null,
-    labels: (i.labels || []).map((l) => ({ name: l.name, color: l.color })),
+    labels: (i.labels || []).map((l) => ({ name: l.name, color: l.color })), ...(reopens[i.number] && { ro: reopens[i.number] }),
   }));
   const openPRs = await openPRDetails(pulls);
   const allFiles = git('ls-files').split('\n').filter(Boolean);

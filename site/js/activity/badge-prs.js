@@ -149,6 +149,7 @@ export function prBadges() {
     ['🐛', 'Exterminator', 'most issues closed as completed, credited to every assignee',
       countBy(D.issues.filter(isCompleted).flatMap((i) => i.as)), (n) => plural(n, 'issue')],
     ['🗄️', 'Cold case', 'solved the issue that stayed open the longest, credited to every assignee', coldCases(), fmtDuration],
+    ['🔁', 'Déjà vu', 'reopened the most issues', countBy(D.issues.flatMap((i) => i.ro || [])), (n) => plural(n, 'reopening')],
     ['🏷️', 'Labeler', 'most different labels on the issues assigned to them', labelsByAssignee(), (n) => plural(n, 'label')],
     ['🕵️', 'Detective', 'most bug issues they opened that someone else solved',
       countBy(D.issues.filter((i) => isBug(i) && isCompleted(i) && i.as.length && !i.as.includes(i.by)).map((i) => i.by).filter(isHuman)),
