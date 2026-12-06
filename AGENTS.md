@@ -32,7 +32,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
 │   ├── lib/
 │   │   ├── env.mjs              configuration (env vars) + git helper on the clone
 │   │   ├── people.mjs           identities: git name/email -> GitHub login (resolve)
-│   │   ├── github.mjs           REST (paginated, cached) + GraphQL reviews, open PR details; retries 5xx errors
+│   │   ├── github.mjs           REST (paginated, cached) + GraphQL (PR reviews and sizes, issue reopenings), open PR details; retries 5xx errors
 │   │   ├── repo.mjs             commits, hotspots with their line owners, composables and oldest line per author (git log, git blame, files)
 │   │   ├── habits.mjs           per-person habits for the Activity badges (files, deletions, commit messages, parts of the app, blame counts)
 │   │   ├── rework.mjs           per-person rework habits for the badges (boomerang lines, firefighter commits, widest day)
@@ -65,7 +65,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
         ├── activity/
         │   ├── badges.js        fun titles: picks each winner, splits live and fixed badges, builds the cards and the count per person
         │   ├── badge-clock.js   badge definitions about the exact moment of commits (mirror times, midnight, short nights)
-        │   ├── badge-firsts.js  fixed badge definitions: first commit, PR, review, issue, test, screen, label, jubilees
+        │   ├── badge-firsts.js  fixed badge definitions: first commit, PR, review, issue, test, screen, label, revert, week openers, jubilees
         │   ├── badge-commits.js badge definitions about when and how people commit
         │   ├── badge-code.js    badge definitions about today's code (git blame, screen creators, file habits)
         │   ├── badge-prs.js     badge definitions about PRs, reviews and issues
@@ -120,10 +120,15 @@ main.js ──> tabs/index.js ──> tabs/*.js ──> screens/*.js, code/*.js,
 ### Data flow
 
 ```
-FestivAR clone (git log, git ls-files) ─┐
-GitHub REST API (commits, pulls,        ├─> scripts/fetch-data.mjs ─> site/data.json ─┐
-  issues, milestones, PR files/reviews) ┘                                             ├─> site/js/* renders
-status.json (manual, this repo) ─────────────────────────────────────────────────────┘
+FestivAR clone (git log, git blame,       ─┐
+  git ls-files, every branch)               │
+GitHub REST API (commits, pulls, issues,    ├─> scripts/fetch-data.mjs ─> site/data.json ─┐
+  milestones, issue events, files,          │                                             │
+  reviews and checks of open PRs)           │                                             ├─> site/js/* renders
+GitHub GraphQL (reviews, PR sizes, issue    │                                             │
+  reopenings; only with GITHUB_TOKEN)      ─┘                                             │
+status.json (manual, this repo) ──────────────────────────────────────────────────────────┤
+history.json (data branch, written by scripts/snapshot.mjs) ──────────────────────────────┘
 ```
 
 ### Runtime (site/js)
@@ -174,8 +179,8 @@ export default {
 - **Issues of a screen** (`unitIssues`) = open issues whose normalized title contains the screen key, plus the numbers listed in `status.json → screens[id].issues`.
 - **Planned screens** (`plannedUnits`) are derived in the browser, in the Screens tab `setup()`, from open issue titles such as "… the X Screen/ViewModel". One is created only when no unit named X exists yet. When a PR creates the file, the real unit replaces it automatically.
 - **Site modules shared with Node**: `scripts/snapshot.mjs` imports `site/js/core/store.js` and `site/js/screens/units.js`, so the history uses exactly the same status rules as the Screens tab. Keep those two modules (and what they import) free of DOM access at import time: touch `document` only inside functions.
-- **Weeks** run from **Friday 12:00 to the next Friday 12:00**, in the viewer's local time (`WEEK_START` in `core/utils.js`). Always group by week with `weekStart(t)` and move between weeks with `addWeeks(t, n)` (never `± 7 * DAY`, which drifts by an hour at daylight-saving changes). The This week tab, the "Approved this week" kanban column, weekly charts, cycle time and the profile calendar all follow this.
-- **Commit dates**: commits and lines count when they reached the default branch (`landed`, their PR merge) everywhere, except in the Activity tab, the commit heatmap of Trends and the badges, which use the time the commit was written (`t`), to show when people actually work.
+- **Weeks** run from **Friday 12:00 to the next Friday 12:00**, in the viewer's local time (`WEEK_START` in `core/utils.js`). Always group by week with `weekStart(t)` and move between weeks with `addWeeks(t, n)` (never `± 7 * DAY`, which drifts by an hour at daylight-saving changes). The This week tab, the "Approved this week" kanban column, the weekly charts, the "First one in" and "Week n opener" badges and the columns of the profile calendar all follow this.
+- **Commit dates**: commits and lines count when they reached the default branch (`landed`, their PR merge) in the weekly charts of Contributors and in the daily charts of Trends. Everywhere else they use the time the commit was written (`t`), to show when people actually work: the Activity tab, the badges, the commit heatmap of Trends, the per-person totals of Contributors (period filter), the "Most active" list of This week and the profile calendar.
 - **"Now"** is `NOW` = `data.generatedAt`, never `Date.now()`. Ages and periods are relative to the last data refresh. (Exception: the `since` date written by the status dialog is today's date.)
 
 ## 4. Recipes
