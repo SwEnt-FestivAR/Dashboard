@@ -92,41 +92,52 @@ const REVIEWS_QUERY = `query($owner: String!, $name: String!, $cursor: String) {
 }`;
 
 /**
- * Lines changed, reviews and review requests of every PR through GraphQL (100 PRs per call), which REST would
- * need several calls per PR for. Needs GITHUB_TOKEN: GraphQL has no anonymous access.
- * Returns { number: { add, del, rv: [[login, state, unix, line comments]], rq: [[login, unix]], rdy?: unix } }.
- * Line comments are the inline comments submitted with a review; requests to a team are skipped (no person).
- * rdy = first time a PR opened as a draft was marked ready for review (absent when it never was a draft).
+ * Every node of a paginated GraphQL connection of the repo, 100 per call: `query` takes $owner, $name and $cursor,
+ * and `connection(repository)` picks the connection out of `data.repository`. Needs GITHUB_TOKEN: GraphQL has no
+ * anonymous access.
  */
-export async function prReviews() {
+async function graphqlNodes(query, connection) {
   const [owner, name] = REPO.split('/');
-  const out = {};
+  const nodes = [];
   let cursor = null;
   do {
     calls++;
     const { res, text } = await request('https://api.github.com/graphql', {
       method: 'POST',
       headers: { ...HEADERS, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: REVIEWS_QUERY, variables: { owner, name, cursor } }),
+      body: JSON.stringify({ query, variables: { owner, name, cursor } }),
     });
     if (!res.ok) throw new Error(`GraphQL: ${res.status} ${text.slice(0, 300)}`);
     const json = JSON.parse(text);
     if (json.errors) throw new Error(`GraphQL: ${JSON.stringify(json.errors).slice(0, 300)}`);
-    const page = json.data.repository.pullRequests;
-    for (const pr of page.nodes) {
-      out[pr.number] = {
-        add: pr.additions, del: pr.deletions,
-        rv: pr.reviews.nodes.filter((r) => r.author && r.submittedAt).map((r) => [
-          person(r.author.login, null, r.author.__typename === 'Bot'), REVIEW_STATES[r.state] || 'R', Date.parse(r.submittedAt) / 1000,
-          r.comments.totalCount,
-        ]),
-        rq: pr.timelineItems.nodes.filter((e) => e.requestedReviewer?.login)
-          .map((e) => [person(e.requestedReviewer.login), Date.parse(e.createdAt) / 1000]),
-        ...readyAt(pr.timelineItems.nodes),
-      };
-    }
+    const page = connection(json.data.repository);
+    nodes.push(...page.nodes);
     cursor = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
   } while (cursor);
+  return nodes;
+}
+
+/**
+ * Lines changed, reviews and review requests of every PR through GraphQL (100 PRs per call), which REST would
+ * need several calls per PR for. Needs GITHUB_TOKEN.
+ * Returns { number: { add, del, rv: [[login, state, unix, line comments]], rq: [[login, unix]], rdy?: unix } }.
+ * Line comments are the inline comments submitted with a review; requests to a team are skipped (no person).
+ * rdy = first time a PR opened as a draft was marked ready for review (absent when it never was a draft).
+ */
+export async function prReviews() {
+  const out = {};
+  for (const pr of await graphqlNodes(REVIEWS_QUERY, (repo) => repo.pullRequests)) {
+    out[pr.number] = {
+      add: pr.additions, del: pr.deletions,
+      rv: pr.reviews.nodes.filter((r) => r.author && r.submittedAt).map((r) => [
+        person(r.author.login, null, r.author.__typename === 'Bot'), REVIEW_STATES[r.state] || 'R', Date.parse(r.submittedAt) / 1000,
+        r.comments.totalCount,
+      ]),
+      rq: pr.timelineItems.nodes.filter((e) => e.requestedReviewer?.login)
+        .map((e) => [person(e.requestedReviewer.login), Date.parse(e.createdAt) / 1000]),
+      ...readyAt(pr.timelineItems.nodes),
+    };
+  }
   return out;
 }
 
