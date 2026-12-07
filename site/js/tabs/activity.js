@@ -12,7 +12,7 @@ import { avatar, card, chartBox, chartCard } from '../core/ui.js';
 import { peerReviews } from '../reviews/stats.js';
 import { dailyByPerson, runningTotals } from '../trends/series.js';
 import { commitHeatmap } from '../trends/heatmap.js';
-import { badgeTallyHtml, badges, badgesHtml } from '../activity/badges.js';
+import { badgeTallyHtml, badges, badgesHtml, flipBadges, newTitles } from '../activity/badges.js';
 import { drawBlame, drawCommitScatter, drawCommitSizes, peopleChart, replayRace } from '../activity/charts.js';
 import { DIALS, clockShares, drawPersonClocks, drawTeamClock, personClocksHtml } from '../activity/clocks.js';
 import { PROFILE_DIAL, profiles } from '../activity/profiles.js';
@@ -46,7 +46,8 @@ const html = `
   ${card('Badges per person', '<div class="tallies" id="actTally"></div>', 'live + fixed badges; a pair’s badge counts for both')}
   ${card('Badges set in stone', '<div class="badges" id="actFixedBadges"></div>', 'single moments of the repo, nobody can take them away')}
   ${card('Badges still up for grabs', '<div class="badges" id="actBadges"></div>',
-    'records anyone can still beat: the winner may change at the next refresh. Commits at the time they were written, your local time')}
+    'records anyone can still beat: the winner may change at the next refresh. Click a card for the ranking. Commits at the time they '
+    + 'were written, your local time')}
   ${card('Profiles', '<div class="clocks" id="actProfiles"></div>',
     'commits, PRs merged, reviews given, line comments, issues solved and lines changed, each as a % of the team’s best; hover for details')}
   <p class="muted small">Areas: one color per person, stacked, so the top of the pile is the whole team. Click a name in a
@@ -80,6 +81,7 @@ function setup() {
     render();
   });
   $('#actReplay').addEventListener('click', () => replayRace(state.raceChart));
+  flipBadges($('#actBadges'));
 }
 
 async function render() {
@@ -96,8 +98,9 @@ async function render() {
   $('#actNotice').hidden = D.hasToken;
   const won = badges(commits);
   $('#actTally').innerHTML = badgeTallyHtml(won, logins);
-  $('#actBadges').innerHTML = badgesHtml(won.live, state.firstSeen);
-  $('#actFixedBadges').innerHTML = badgesHtml(won.fixed, state.firstSeen);
+  const isNew = newTitles([...won.live, ...won.fixed], state.firstSeen);
+  $('#actBadges').innerHTML = badgesHtml(won.live, isNew);
+  $('#actFixedBadges').innerHTML = badgesHtml(won.fixed, isNew);
   $('#actProfiles').innerHTML = personClocksHtml(logins, 'actProfile');
   drawPersonClocks(profiles(commits, logins), 'actProfile', PROFILE_DIAL);
   draw('actCommits', commits.map((c) => [c.t, c.a, 1]));
