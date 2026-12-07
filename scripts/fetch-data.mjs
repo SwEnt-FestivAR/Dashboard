@@ -63,8 +63,8 @@
 //                       lay: parts of the app touched (ui/map, model/event…, test), dino: unix of their oldest line still
 //                       in the Kotlin files, nav: navigate() / popBackStack() calls they wrote in navigation/ (git blame),
 //                       par: commits reusing one of their earlier commit subjects, aaa: letters "a" in the Kotlin lines they
-//                       added, sss: longest run of "s" in one of them, blank: blank ones, bana: longest run of "ba"/"na"
-//                       in one of them, sock: branches they left unmerged with no merged or open PR (see quirks() in lib/quirks.mjs) } }
+//                       added, sss: most letters "s" in one of them, blank: blank ones, bana: "ba" and "na"
+//                       in all of them, sock: branches they left unmerged with no merged or open PR (see quirks() in lib/quirks.mjs) } }
 //   first            first moments of the repo (see lib/firsts.mjs), each null when it never happened:
 //                    { test: [unix, login, path] of the first Kotlin test file, merge: [unix, login] of the first merge of the
 //                      default branch into another branch, revert: [unix, login] of the first commit whose subject starts

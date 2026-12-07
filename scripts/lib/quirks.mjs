@@ -27,13 +27,12 @@ function parrots(branch) {
   return out;
 }
 
-/** Length of the longest match of `re` (a global regex) in the text, 0 if none. */
-const longest = (text, re) => Math.max(0, ...(text.match(re) || []).map((m) => m.length));
+/** Number of matches of `re` (a global regex) in the text. */
+const count = (text, re) => (text.match(re) || []).length;
 
 /**
  * { aaa, sss, blank, bana: { login: value } } over the lines they added to Kotlin files (.kt, .kts): letters "a" or
- * "A" in total, longest run of "s" in one line, blank lines added in total, and the longest run of "ba"/"na"
- * syllables in one line (banana = 3).
+ * "A" in total, most letters "s" or "S" in a single line, blank lines in total, and "ba" / "na" in total (banana = 3).
  */
 function kotlinLines(branch) {
   const out = { aaa: {}, sss: {}, blank: {}, bana: {} };
@@ -43,10 +42,10 @@ function kotlinLines(branch) {
     for (const line of diff.split('\n')) {
       if (!line.startsWith('+') || line.startsWith('+++')) continue;
       const code = line.slice(1);
-      add('aaa', login, (code.match(/a/gi) || []).length);
+      add('aaa', login, count(code, /a/gi));
       add('blank', login, code.trim() ? 0 : 1);
-      max('sss', login, longest(code, /s+/gi));
-      max('bana', login, longest(code, /(?:[bn]a)+/gi) / 2);
+      max('sss', login, count(code, /s/gi));
+      add('bana', login, count(code, /[bn]a/gi));
     }
   }
   return out;
