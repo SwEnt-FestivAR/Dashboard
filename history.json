@@ -423,11 +423,11 @@
  },
  {
   "d": "2026-12-07",
-  "prsOpen": 37,
-  "prsDraft": 8,
-  "issuesOpen": 233,
-  "issuesUnassigned": 40,
-  "issuesClosed": 453,
+  "prsOpen": 36,
+  "prsDraft": 10,
+  "issuesOpen": 230,
+  "issuesUnassigned": 39,
+  "issuesClosed": 456,
   "screens": {
    "planned": 2,
    "in-dev": 28,
