@@ -146,7 +146,7 @@ export function commitBadges(commits) {
       perAuthor(commits, (cs) => longestStreak(cs.map((c) => c.t))), (n) => `${n} days`],
     ['📅', 'Metronome', `most regular number of commits from week to week (${MIN_COMMITS}+ commits)`,
       perAuthor(commits, weeklyVariation), (v) => `±${Math.round(v * 100)}% per week`, true],
-    ['🧹', 'The cleaner', 'most lines deleted', perAuthor(commits, (cs) => cs.reduce((s, c) => s + c.del, 0)),
+    ['🐉', 'Smaug the Terrible', 'most lines deleted: burns everything to ashes', perAuthor(commits, (cs) => cs.reduce((s, c) => s + c.del, 0)),
       (n) => `−${fmtNum(n)} lines`],
     ['💥', 'Big bang', 'biggest single commit (lines added + deleted)',
       perAuthor(commits, (cs) => Math.max(...cs.map((c) => c.add + c.del))), (n) => `${fmtNum(n)} lines`],
