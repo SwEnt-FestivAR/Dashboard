@@ -23,7 +23,7 @@
 //   people           { login: { login, name, avatar, bot } }
 //   commits          [[unix, login, linesAdded, linesDeleted, landed, filesTouched, merge], ...]  (landed = unix when it reached
 //                    the default branch, i.e. when its PR was merged, see landingTimes() in lib/repo.mjs; merge = 1 for a merge
-//                    commit, which has 0 lines and 0 files, absent otherwise; merges count as commits, like on GitHub)
+//                    commit, which has 0 lines and 0 files, absent otherwise; the site counts merges only in the team's total, see initStore())
 //   prs              [{ n, title, a, s: "open"|"closed", d: draft, c: created, m: merged, cl: closed (merged or not),
 //                       add, del: lines added / deleted,
 //                       rv: [[reviewer, "A"pproved|"C"hanges requested|"R" commented|"D"ismissed, unix, line comments of the review]],

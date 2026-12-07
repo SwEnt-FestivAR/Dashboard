@@ -55,7 +55,7 @@ const since = () => (state.days ? NOW - state.days * DAY : 0);
 
 /**
  * Per-person totals for the period, sorted by commits.
- *  commits/add/del: commits on main (merge commits count, with no lines, like on GitHub) · merged: PRs merged, credited
+ *  commits/add/del: commits on main, merge commits left out · merges: their merge commits (D.merges) · merged: PRs merged, credited
  *  to the author · open: PRs open right now (ignores the period) · issues: issues closed as completed,
  *  credited to every assignee.
  */
@@ -63,7 +63,7 @@ function computeStats() {
   const from = since();
   const st = {};
   for (const p of Object.values(D.people)) {
-    if (!(state.hideBots && p.bot)) st[p.login] = { login: p.login, commits: 0, add: 0, del: 0, merged: 0, open: 0, issues: 0 };
+    if (!(state.hideBots && p.bot)) st[p.login] = { login: p.login, commits: 0, merges: 0, add: 0, del: 0, merged: 0, open: 0, issues: 0 };
   }
   for (const c of D.commits) {
     if (c.t < from || !st[c.a]) continue;
@@ -71,6 +71,7 @@ function computeStats() {
     st[c.a].add += c.add;
     st[c.a].del += c.del;
   }
+  for (const c of D.merges) if (c.t >= from && st[c.a]) st[c.a].merges++;
   for (const pr of D.prs) {
     if (!st[pr.a]) continue;
     if (pr.m && ts(pr.m) >= from) st[pr.a].merged++;
@@ -81,7 +82,7 @@ function computeStats() {
     for (const a of i.as) if (st[a]) st[a].issues++;
   }
   return Object.values(st)
-    .filter((s) => s.commits + s.merged + s.open + s.issues > 0)
+    .filter((s) => s.commits + s.merges + s.merged + s.open + s.issues > 0)
     .sort((a, b) => b.commits - a.commits);
 }
 
@@ -91,7 +92,7 @@ function render() {
   const stats = computeStats();
   const period = state.days ? `last ${state.days} days` : 'all time';
   $('#kpis').innerHTML = kpis([
-    ['Commits', fmtNum(sum(stats, 'commits')), period],
+    ['Commits', fmtNum(sum(stats, 'commits') + sum(stats, 'merges')), `${period}, incl. ${fmtNum(sum(stats, 'merges'))} merge commits`],
     ['PRs merged', fmtNum(sum(stats, 'merged')), period],
     ['PRs open', fmtNum(sum(stats, 'open')), 'right now'],
     ['Issues solved', fmtNum(sum(stats, 'issues')), period],
@@ -114,12 +115,13 @@ function render() {
 
 function personCard(s, rank) {
   const dim = state.focus.size && !state.focus.has(s.login) ? 'dim' : '';
-  const stat = (n, label) => `<div><b>${n}</b><span>${label}</span></div>`;
+  const stat = (n, label, extra = '') => `<div><b>${n}</b><span>${label}</span>${extra}</div>`;
+  const merges = s.merges ? `<small class="merges">+${s.merges} merge commits</small>` : '';
   const who = `<div><b>${nameOf(s.login)}</b></div>`;
   return `<div class="person ${dim}" style="--c:${color(s.login)}" data-login="${esc(s.login)}"
       title="Click to focus the charts on this person">
     <div class="who">${avatar(s.login)}${who}<span class="rank">#${rank + 1}</span></div>
-    <div class="stats">${stat(s.commits, 'commits')}${stat(s.merged, 'merged')}${stat(s.open, 'open PRs')}${stat(s.issues, 'issues')}</div>
+    <div class="stats">${stat(s.commits, 'commits', merges)}${stat(s.merged, 'merged')}${stat(s.open, 'open PRs')}${stat(s.issues, 'issues')}</div>
     <div class="loc">${linesHtml(s.add, s.del)}<a href="#person/${encodeURIComponent(s.login)}">Profile →</a></div>
   </div>`;
 }
@@ -143,7 +145,7 @@ function renderLinesChart(stats) {
 
 /**
  * Weekly events of the chosen metric: [unix, login, up, down]. Commits and merged PRs count 1 each; for lines,
- * up = lines added and down = lines deleted by each commit (merge commits have none).
+ * up = lines added and down = lines deleted by each commit (merge commits excluded).
  * Commits and lines are dated when they landed on main (their PR's merge), not when they were written, so
  * the work of a PR shows up in the week it was merged.
  */

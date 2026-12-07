@@ -35,7 +35,7 @@ export function absurdBadges(commits) {
     ['🌕', 'Dark side', 'most commits within a day of a full moon', perAuthor(commits, (cs) => cs.filter((c) => underFullMoon(c.t)).length),
       commitsText],
     ['🧂', 'Salt of the earth', 'most commits with as many lines changed as the hour they were written at (14 lines at 14:xx)',
-      perAuthor(commits, (cs) => cs.filter((c) => c.add + c.del && c.add + c.del === new Date(c.t * 1000).getHours()).length), commitsText],
+      perAuthor(commits, (cs) => cs.filter((c) => c.add + c.del === new Date(c.t * 1000).getHours()).length), commitsText],
     ['🪞', 'Palindrome', 'most commits with a palindromic number of lines changed (11, 121, 1331…)',
       perAuthor(commits, (cs) => cs.filter((c) => isPalindrome(c.add + c.del)).length), commitsText],
     ['🦜', 'Parrot', 'most commits reusing, word for word, one of their earlier commit messages', quirk('par'), commitsText],

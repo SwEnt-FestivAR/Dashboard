@@ -88,6 +88,7 @@ input[type=search] { min-width: 220px; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
 .stats div b { display: block; font-size: 17px; }
 .stats div span { font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
+.stats .merges { display: block; font-size: 10px; color: var(--muted); }
 .loc { margin-top: 8px; font-size: 12px; display: flex; justify-content: space-between; }
 .plus { color: var(--ok); } .minus { color: var(--bad); }
 

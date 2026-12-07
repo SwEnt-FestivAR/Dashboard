@@ -152,7 +152,7 @@ export function commitBadges(commits) {
       perAuthor(commits, (cs) => Math.max(...cs.map((c) => c.add + c.del))), (n) => `${fmtNum(n)} lines`],
     ['🌋', 'Volcano', 'most lines changed in a single day',
       perAuthor(commits, (cs) => Math.max(...perDay(cs, (c) => c.add + c.del).values())), (n) => `${fmtNum(n)} lines`],
-    ['🤏', 'Baby steps', 'most commits of fewer than 10 lines', perAuthor(commits, (cs) => cs.filter((c) => !c.merge && c.add + c.del < 10).length),
+    ['🤏', 'Baby steps', 'most commits of fewer than 10 lines', perAuthor(commits, (cs) => cs.filter((c) => c.add + c.del < 10).length),
       commitsText],
     ['🪀', 'Yo-yo', 'most days with more lines deleted than added',
       perAuthor(commits, (cs) => [...perDay(cs, (c) => c.del - c.add).values()].filter((n) => n > 0).length), (n) => plural(n, 'day')],

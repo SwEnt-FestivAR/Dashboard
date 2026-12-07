@@ -15,7 +15,10 @@ export let NOW = 0;
 /** One color per person, assigned in login order so a person keeps the same color in every chart. */
 const PALETTE = ['#6d4aff', '#f43f5e', '#10b981', '#f59e0b', '#0ea5e9', '#ec4899', '#84cc16', '#8b5cf6', '#14b8a6', '#f97316', '#64748b'];
 
-/** Stores the data and derives what every tab needs (person colors, readable commit objects). */
+/**
+ * Stores the data and derives what every tab needs (person colors, readable commit objects). Merge commits are split
+ * out of D.commits into D.merges: they only count in the team's commit total (Contributors), never per person or in badges.
+ */
 export function initStore(data, status) {
   D = data;
   STATUS = { ...status, screens: status?.screens || {} };
@@ -23,7 +26,9 @@ export function initStore(data, status) {
   Object.values(D.people)
     .sort((a, b) => a.login.localeCompare(b.login))
     .forEach((p, i) => (p.color = PALETTE[i % PALETTE.length]));
-  D.commits = D.commits.map(([t, a, add, del, landed, files, m]) => ({ t, a, add, del, landed, files, merge: !!m }));
+  const commits = D.commits.map(([t, a, add, del, landed, files, m]) => ({ t, a, add, del, landed, files, merge: !!m }));
+  D.commits = commits.filter((c) => !c.merge);
+  D.merges = commits.filter((c) => c.merge);
 }
 
 /** Person lookup that never fails: unknown logins get a placeholder. */
