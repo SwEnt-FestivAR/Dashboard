@@ -112,6 +112,9 @@ export function prBadges() {
   const burn = (p) => ts(p.m) - Math.min(ts(p.m), ...commitsOf(p).map((c) => c.t)); // 0 without commits of its own
   const saviors = D.prs.filter((p) => firstReviewWait(p) > SAVE_AFTER).map((p) => peerReviews(p)[0].login);
   return [
+    ['🏰', 'King under the Mountain', 'most of their PRs merged', perAuthor(merged, (ps) => ps.length), prsText],
+    ['👁️', 'Eye of Sauron', 'most reviews given on the PRs of others: nothing gets past it', fromReviews((s) => s.reviews),
+      (n) => plural(n, 'review')],
     ['🚀', 'Speedrun', 'PR merged the fastest after being opened', perAuthor(merged, (ps) => Math.min(...ps.map(openToMerge))),
       duration, true],
     ['🐌', 'Snail', 'PR that stayed open the longest before being merged', perAuthor(merged, (ps) => Math.max(...ps.map(openToMerge))),

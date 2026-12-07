@@ -122,6 +122,9 @@ export function commitBadges(commits) {
   const beforeDeadline = (t) => addWeeks(weekStart(t), 1) - t < DAY;
   const mondayShare = (cs) => (cs.length < MIN_COMMITS ? null : cs.filter((c) => weekdayOf(c.t) === 1).length / cs.length);
   return [
+    ['💍', 'Lord of the Commits', 'most commits: one commit to rule them all', perAuthor(commits, (cs) => cs.length), commitsText],
+    ['🧌', 'Cave troll of Moria', 'most lines added', perAuthor(commits, (cs) => cs.reduce((s, c) => s + c.add, 0)),
+      (n) => `+${fmtNum(n)} lines`],
     ['🦉', 'Night owl', 'most commits between midnight and 5:00', between(0, 5), commitsText],
     ['🧛', 'Vampire', 'most commits between 2:00 and 4:00', between(2, 4), commitsText],
     ['🌙', 'Night shift marathon', 'most commits in a single night, between midnight and 5:00', perAuthor(commits, nightMarathon),
