@@ -43,7 +43,7 @@ const clockSections = CLOCKS.map(([dial, name, of]) => `
 const html = `
   <div class="card notice" id="actNotice" hidden>Line comments, reviews and review badges come from the review data, which
     needs a token: they only appear on the deployed site.</div>
-  ${card('Badges per person', '<div class="tallies" id="actTally"></div>', 'live + fixed badges; a pair’s badge counts for both')}
+  ${card('Badges per person', '<div id="actTally"></div>', 'live + fixed badges; a pair’s badge counts for both')}
   ${card('Badges set in stone', '<div class="badges" id="actFixedBadges"></div>', 'single moments of the repo, nobody can take them away')}
   ${card('Badges still up for grabs', '<div class="badges" id="actBadges"></div>',
     'records anyone can still beat: the winner may change at the next refresh. Click a card for the ranking. Commits at the time they '

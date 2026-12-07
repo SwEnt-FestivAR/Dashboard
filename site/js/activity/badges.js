@@ -57,14 +57,36 @@ export function badges(commits) {
   };
 }
 
-/** HTML of the badge count of each of the logins, most badges first; a pair's badge counts for both. */
+/** SVG of a crown; its metal and gems take the colors of the podium spot around it (see .podium-spot in style.css). */
+const CROWN = `<svg class="crown" viewBox="0 0 64 46" aria-hidden="true">
+  <path class="crown-body" d="M6 16 L19 28 L32 8 L45 28 L58 16 L53 38 H11 Z"/>
+  <rect class="crown-band" x="10" y="35" width="44" height="8" rx="2"/>
+  <circle class="crown-gem" cx="6" cy="14" r="4"/><circle class="crown-gem" cx="32" cy="6" r="4.5"/><circle class="crown-gem" cx="58" cy="14" r="4"/>
+  <circle class="crown-gem" cx="22" cy="39" r="2.4"/><circle class="crown-gem" cx="32" cy="39" r="3"/><circle class="crown-gem" cx="42" cy="39" r="2.4"/>
+</svg>`;
+
+/** "12 live · 3 fixed". */
+const split = (nLive, nFixed) => `<div class="muted small">${nLive} live · ${nFixed} fixed</div>`;
+
+/** HTML of one podium spot: crown, jumping avatar, name, badge count and the step with its rank. */
+const podiumSpot = ([l, nLive, nFixed], i) => `<div class="podium-spot podium-${i + 1}">
+  ${CROWN}
+  <a class="podium-who" href="#person/${encodeURIComponent(l)}">${avatar(l, 'lg')}<span>${nameOf(l)}</span></a>
+  <b class="tally-n">${nLive + nFixed}</b>${split(nLive, nFixed)}
+  <div class="podium-step">${i + 1}</div>
+</div>`;
+
+/**
+ * HTML of the badge count of each of the logins, most badges first (a pair's badge counts for both): the top 3 on a
+ * podium with gold, silver and bronze crowns, everyone else as cards below it.
+ */
 export function badgeTallyHtml({ live, fixed }, logins) {
   const count = (list, login) => list.filter((b) => b.logins.includes(login)).length;
   const rows = logins.map((l) => [l, count(live, l), count(fixed, l)]).sort((a, b) => b[1] + b[2] - a[1] - a[2] || b[1] - a[1]);
-  return rows.map(([l, nLive, nFixed]) => `<div class="tally">
-  ${who(l)}<b class="tally-n">${nLive + nFixed}</b>
-  <div class="muted small">${nLive} live · ${nFixed} fixed</div>
+  const rest = rows.slice(3).map(([l, nLive, nFixed]) => `<div class="tally">
+  ${who(l)}<b class="tally-n">${nLive + nFixed}</b>${split(nLive, nFixed)}
 </div>`).join('');
+  return `<div class="podium">${rows.slice(0, 3).map(podiumSpot).join('')}</div>${rest ? `<div class="tallies">${rest}</div>` : ''}`;
 }
 
 /**
