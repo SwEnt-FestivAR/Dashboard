@@ -2,7 +2,7 @@
 // Read-only: it only reads a local clone of FestivAR (git) and the GitHub API.
 // This file documents the output and orchestrates; the work is done by the modules of scripts/lib/:
 //   env.mjs (configuration, git helper) · people.mjs (identities) · github.mjs (REST + GraphQL)
-//   repo.mjs (commits, hotspots) · habits.mjs + rework.mjs (habits per person) · firsts.mjs (first moments)
+//   repo.mjs (commits, hotspots) · habits.mjs + rework.mjs + quirks.mjs (habits per person) · firsts.mjs (first moments)
 //   files.mjs (file graph) · navigation.mjs (navigation graph) · screens.mjs (screen units)
 //
 // Env:
@@ -61,7 +61,10 @@
 //                       boom: lines they deleted within 7 days of adding them, ff: commits changing a file less than an hour
 //                       after a teammate did, tor: most folders touched in one UTC day (see reworkHabits() in lib/rework.mjs),
 //                       lay: parts of the app touched (ui/map, model/event…, test), dino: unix of their oldest line still
-//                       in the Kotlin files, nav: navigate() / popBackStack() calls they wrote in navigation/ (git blame) } }
+//                       in the Kotlin files, nav: navigate() / popBackStack() calls they wrote in navigation/ (git blame),
+//                       par: commits reusing one of their earlier commit subjects, aaa: letters "a" in the Kotlin lines they
+//                       added, sss: longest run of "s" in one of them, blank: blank ones, bana: longest run of "ba"/"na"
+//                       in one of them, sock: branches they left unmerged with no merged or open PR (see quirks() in lib/quirks.mjs) } }
 //   first            first moments of the repo (see lib/firsts.mjs), each null when it never happened:
 //                    { test: [unix, login, path] of the first Kotlin test file, merge: [unix, login] of the first merge of the
 //                      default branch into another branch, revert: [unix, login] of the first commit whose subject starts
@@ -84,6 +87,7 @@ import { api, apiCalls, issueReopens, openPRDetails, prReviews } from './lib/git
 import { fileGraph, kotlinChanges } from './lib/files.mjs';
 import { navigationAuthors, navigationGraph } from './lib/navigation.mjs';
 import { fileHabits } from './lib/habits.mjs';
+import { quirks } from './lib/quirks.mjs';
 import { firstLabels, firstMainMerge, firstRevert, firstTestFile } from './lib/firsts.mjs';
 import { composableAuthors, hotspots, oldestLines, readCommits } from './lib/repo.mjs';
 import { buildUnits } from './lib/screens.mjs';
@@ -115,6 +119,7 @@ async function main() {
   const openPRs = await openPRDetails(pulls);
   const allFiles = git('ls-files').split('\n').filter(Boolean);
   const files = fileGraph(allFiles);
+  const prBranches = new Set(pulls.filter((p) => p.merged_at || p.state === 'open').map((p) => p.head.ref));
 
   const data = {
     repo: REPO, siteRepo: SITE_REPO, branch, generatedAt: new Date().toISOString(), hasToken: Boolean(TOKEN),
@@ -127,6 +132,7 @@ async function main() {
     kt: kotlinChanges(branch),
     fx: fileHabits(branch, changes, {
       cmp: composableAuthors(branch, files.p), dino: oldestLines(branch, files.p), nav: navigationAuthors(branch, allFiles),
+      ...quirks(branch, prBranches),
     }),
     first: { test: firstTestFile(changes), merge: firstMainMerge(branch), revert: firstRevert(branch), ...(await firstLabels()) },
   };

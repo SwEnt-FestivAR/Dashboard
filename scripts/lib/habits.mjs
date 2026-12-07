@@ -1,7 +1,7 @@
 // Per-person habits for the badges of the Activity tab: file changes (from readCommits() in lib/repo.mjs,
 // renames followed), deleted files and commit messages (from git log, merge commits excluded), and the
-// counts computed from git blame by the caller (composables, oldest line, navigation links), plus the rework habits
-// of lib/rework.mjs and the layers of the app they touched. Only counts, so data.json stays small.
+// counts the caller took from git blame (composables, oldest line, navigation links) and lib/quirks.mjs, plus the
+// rework habits of lib/rework.mjs and the layers of the app they touched. Only counts, so data.json stays small.
 
 import { git } from './env.mjs';
 import { resolve } from './people.mjs';
@@ -43,7 +43,7 @@ function layerOf(paths) {
  *   (first put a file in), lay: parts of the app touched (layerOf()),
  *   boom, ff, tor: see reworkHabits() in lib/rework.mjs, and one field per key of `blamed` } }.
  * changes: [[unix, login, path, moved, added, deleted]], newest first (as git log lists them).
- * blamed: { field: { login: value } }, counts the caller took from git blame.
+ * blamed: { field: { login: value } }, counts the caller took from git blame and lib/quirks.mjs.
  */
 export function fileHabits(branch, changes, blamed) {
   const habits = {};

@@ -36,6 +36,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
 │   │   ├── repo.mjs             commits, hotspots with their line owners, composables and oldest line per author (git log, git blame, files)
 │   │   ├── habits.mjs           per-person habits for the Activity badges (files, deletions, commit messages, parts of the app, blame counts)
 │   │   ├── rework.mjs           per-person rework habits for the badges (boomerang lines, firefighter commits, widest day)
+│   │   ├── quirks.mjs           per-person quirks for the absurd badges (repeated commit messages, odd things typed in Kotlin, unmerged branches)
 │   │   ├── firsts.mjs           first moments for the fixed badges (first test file, first merge of main, first revert, first labels)
 │   │   ├── files.mjs            file graph: every Kotlin file and which files it uses; Kotlin files and lines added per PR merge
 │   │   ├── navigation.mjs       navigation graph and bottom bar (from the NavGraph, Navigator and BottomBar files), who wrote its links
@@ -71,6 +72,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
         │   ├── badge-code.js    badge definitions about today's code (git blame, screen creators, file habits)
         │   ├── badge-prs.js     badge definitions about PRs, reviews and issues
         │   ├── badge-titles.js  badge definitions about PR and issue titles and commit messages
+        │   ├── badge-absurd.js  absurd badge definitions: odd numbers of lines, full moon, odd things typed in Kotlin, parrots, lost socks
         │   ├── charts.js        Chart.js charts: daily areas, race and its replay, git blame doughnut, commit scatters
         │   ├── profiles.js      per-person profile (6 axes, % of the team's best), drawn as radars (pure logic)
         │   └── clocks.js        radar charts over a dial: commits per hour, minute or weekday, and the profiles
