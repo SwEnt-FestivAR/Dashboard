@@ -21,8 +21,9 @@
 //   generatedAt      ISO date of the run; the site uses it as "now"
 //   hasToken         false = openPRs[].review and .ci are null, prs[].add, .del, .rv and .rq and issues[].ro are missing
 //   people           { login: { login, name, avatar, bot } }
-//   commits          [[unix, login, linesAdded, linesDeleted, landed, filesTouched], ...]  (merge commits excluded; landed =
-//                    unix when it reached the default branch, i.e. when its PR was merged, see landingTimes() in lib/repo.mjs)
+//   commits          [[unix, login, linesAdded, linesDeleted, landed, filesTouched, merge], ...]  (landed = unix when it reached
+//                    the default branch, i.e. when its PR was merged, see landingTimes() in lib/repo.mjs; merge = 1 for a merge
+//                    commit, which has 0 lines and 0 files, absent otherwise; merges count as commits, like on GitHub)
 //   prs              [{ n, title, a, s: "open"|"closed", d: draft, c: created, m: merged, cl: closed (merged or not),
 //                       add, del: lines added / deleted,
 //                       rv: [[reviewer, "A"pproved|"C"hanges requested|"R" commented|"D"ismissed, unix, line comments of the review]],

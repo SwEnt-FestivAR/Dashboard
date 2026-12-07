@@ -17,14 +17,16 @@ export const ranked = (counts) => Object.entries(counts).sort((a, b) => b[1] - a
 const HALF_LIFE_DAYS = 14; // a change counts half as much after two weeks (two sprints)
 
 /**
- * Commits of the default branch with their line stats (merge commits excluded), plus, per file, what the
+ * Commits of the default branch with their line stats, plus, per file, what the
  * hotspots need: commits touching it, when last, and its recent activity `heat`.
  * heat = Σ over its commits of 0.5^(age / HALF_LIFE_DAYS) × log2(1 + lines changed in the file), where the
  * age is measured from the newest commit (so the score does not depend on when the script runs).
  * Renames are followed: changes made under an older path count for the file's current path (see renamedPath()).
- * Each commit also gets `landed`, when it reached the branch (see landingTimes()).
+ * Each commit also gets `landed`, when it reached the branch (see landingTimes()). Merge commits are kept, flagged and
+ * with no lines or files (git log prints no stats for them), so commit counts match GitHub's; file stats skip them.
  * `changes` lists every file change, newest first, for fileHabits() in lib/habits.mjs.
- * Returns { commits: [[unix, login, added, deleted, landed, files touched]], fileChanges: { path: { n, heat, last } },
+ * Returns { commits: [[unix, login, added, deleted, landed, files touched, 1 for a merge commit]],
+ *           fileChanges: { path: { n, heat, last } },
  *           changes: [[unix, login, current path of the file, renamed or moved in this commit, lines added, deleted]] }.
  */
 export function readCommits(branch) {
@@ -38,11 +40,14 @@ export function readCommits(branch) {
   for (const chunk of log.split('\x1e').slice(1)) {
     const [head, ...stats] = chunk.split('\n');
     const [sha, parents, name, email, at] = head.split('\x1f');
-    if (parents.split(' ').length > 1) continue;
     const t = Number(at);
+    const login = resolve(name, email, sha);
+    if (parents.split(' ').length > 1) {
+      commits.push([t, login, 0, 0, landed.get(sha), 0, 1]);
+      continue;
+    }
     newest ??= t; // git log lists the newest commit first
     const decay = 0.5 ** ((newest - t) / 86400 / HALF_LIFE_DAYS);
-    const login = resolve(name, email, sha);
     let add = 0, del = 0, files = 0;
     for (const line of stats) {
       const [a, d, entry] = line.split('\t');

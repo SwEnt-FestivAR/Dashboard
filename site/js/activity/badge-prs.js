@@ -72,12 +72,12 @@ const MIN_WIZARD_LINES = 100; // below this, a ratio of deleted to added lines s
 const BUG = /\bbugs?\b/i;
 
 /**
- * (PR) => the commits it brought to main: those whose `landed` time is its merge commit's. [] when not found, e.g. a
- * PR whose commits were all already on main.
+ * (PR) => the commits it brought to main, merge commits left out: those whose `landed` time is its merge commit's.
+ * [] when not found, e.g. a PR whose commits were all already on main.
  */
 function commitsOfPR() {
   const byLanding = new Map();
-  for (const c of D.commits.filter((x) => x.landed)) {
+  for (const c of D.commits.filter((x) => x.landed && !x.merge)) {
     if (!byLanding.has(c.landed)) byLanding.set(c.landed, []);
     byLanding.get(c.landed).push(c);
   }

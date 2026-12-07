@@ -55,7 +55,7 @@ const since = () => (state.days ? NOW - state.days * DAY : 0);
 
 /**
  * Per-person totals for the period, sorted by commits.
- *  commits/add/del: commits on main (merges excluded by the fetch script) · merged: PRs merged, credited
+ *  commits/add/del: commits on main (merge commits count, with no lines, like on GitHub) · merged: PRs merged, credited
  *  to the author · open: PRs open right now (ignores the period) · issues: issues closed as completed,
  *  credited to every assignee.
  */
@@ -143,7 +143,7 @@ function renderLinesChart(stats) {
 
 /**
  * Weekly events of the chosen metric: [unix, login, up, down]. Commits and merged PRs count 1 each; for lines,
- * up = lines added and down = lines deleted by each commit (merge commits excluded by the fetch script).
+ * up = lines added and down = lines deleted by each commit (merge commits have none).
  * Commits and lines are dated when they landed on main (their PR's merge), not when they were written, so
  * the work of a PR shows up in the week it was merged.
  */
