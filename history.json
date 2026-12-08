@@ -437,11 +437,11 @@
  },
  {
   "d": "2026-12-08",
-  "prsOpen": 31,
-  "prsDraft": 7,
-  "issuesOpen": 229,
-  "issuesUnassigned": 32,
-  "issuesClosed": 471,
+  "prsOpen": 33,
+  "prsDraft": 8,
+  "issuesOpen": 226,
+  "issuesUnassigned": 33,
+  "issuesClosed": 475,
   "screens": {
    "planned": 1,
    "in-dev": 28,
