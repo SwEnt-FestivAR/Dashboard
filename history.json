@@ -437,15 +437,15 @@
  },
  {
   "d": "2026-12-08",
-  "prsOpen": 32,
-  "prsDraft": 7,
-  "issuesOpen": 229,
+  "prsOpen": 31,
+  "prsDraft": 6,
+  "issuesOpen": 227,
   "issuesUnassigned": 27,
-  "issuesClosed": 464,
+  "issuesClosed": 466,
   "screens": {
    "planned": 1,
-   "in-dev": 28,
-   "developed": 1,
+   "in-dev": 27,
+   "developed": 2,
    "finalized": 0
   }
  }
