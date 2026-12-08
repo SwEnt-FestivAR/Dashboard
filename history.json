@@ -438,13 +438,13 @@
  {
   "d": "2026-12-08",
   "prsOpen": 31,
-  "prsDraft": 6,
-  "issuesOpen": 227,
-  "issuesUnassigned": 27,
-  "issuesClosed": 466,
+  "prsDraft": 7,
+  "issuesOpen": 229,
+  "issuesUnassigned": 32,
+  "issuesClosed": 471,
   "screens": {
    "planned": 1,
-   "in-dev": 27,
+   "in-dev": 28,
    "developed": 2,
    "finalized": 0
   }
