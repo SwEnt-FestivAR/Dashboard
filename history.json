@@ -451,13 +451,13 @@
  },
  {
   "d": "2026-12-09",
-  "prsOpen": 31,
+  "prsOpen": 30,
   "prsDraft": 6,
-  "issuesOpen": 212,
-  "issuesUnassigned": 32,
-  "issuesClosed": 492,
+  "issuesOpen": 213,
+  "issuesUnassigned": 33,
+  "issuesClosed": 493,
   "screens": {
-   "planned": 1,
+   "planned": 2,
    "in-dev": 28,
    "developed": 2,
    "finalized": 0
