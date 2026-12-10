@@ -462,5 +462,19 @@
    "developed": 2,
    "finalized": 0
   }
+ },
+ {
+  "d": "2026-12-10",
+  "prsOpen": 26,
+  "prsDraft": 16,
+  "issuesOpen": 184,
+  "issuesUnassigned": 28,
+  "issuesClosed": 532,
+  "screens": {
+   "planned": 2,
+   "in-dev": 26,
+   "developed": 4,
+   "finalized": 0
+  }
  }
 ]
