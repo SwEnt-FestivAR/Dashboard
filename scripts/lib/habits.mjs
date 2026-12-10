@@ -3,7 +3,7 @@
 // counts the caller took from git blame (composables, oldest line, navigation links) and lib/quirks.mjs, plus the
 // rework habits of lib/rework.mjs and the layers of the app they touched. Only counts, so data.json stays small.
 
-import { git } from './env.mjs';
+import { NO_MERGES, git } from './env.mjs';
 import { resolve } from './people.mjs';
 import { reworkHabits } from './rework.mjs';
 
@@ -92,7 +92,7 @@ export function fileHabits(branch, changes, blamed) {
  * are detected (-M), so a moved file is not a deleted one.
  */
 function commitLog(branch, options = [], body = '') {
-  const log = git('log', branch, '--no-merges', '-M', ...options, `--format=%x1e%H%x1f%an%x1f%ae%n${body}`);
+  const log = git('log', branch, ...NO_MERGES, '-M', ...options, `--format=%x1e%H%x1f%an%x1f%ae%n${body}`);
   return log.split('\x1e').slice(1).map((chunk) => {
     const [head, ...lines] = chunk.split('\n');
     const [sha, name, email] = head.split('\x1f');

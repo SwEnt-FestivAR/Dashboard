@@ -1,12 +1,12 @@
 // Per-person quirks for the absurd badges of the Activity tab, read from the FestivAR clone with git: repeated commit
 // messages, letters, runs and blank lines typed in Kotlin code, and branches left behind. Only counts, so data.json stays small.
 
-import { git } from './env.mjs';
+import { NO_MERGES, git } from './env.mjs';
 import { resolve } from './people.mjs';
 
 /** [[login, text after the header]] per non-merge commit of the branch, for a git log `format` body and `options`. */
 function perCommit(branch, body, options = []) {
-  const log = git('log', branch, '--no-merges', `--format=%x1e%H%x1f%an%x1f%ae%n${body}`, ...options); // options may end with paths
+  const log = git('log', branch, ...NO_MERGES, `--format=%x1e%H%x1f%an%x1f%ae%n${body}`, ...options); // options may end with paths
   return log.split('\x1e').slice(1).map((chunk) => {
     const [head, ...rest] = chunk.split('\n');
     const [sha, name, email] = head.split('\x1f');

@@ -3,7 +3,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { SRC, git } from './env.mjs';
+import { MERGE_SUBJECT, SRC, git } from './env.mjs';
 import { resolve } from './people.mjs';
 
 /** Text of a file of the FestivAR clone (path relative to its root). */
@@ -24,13 +24,15 @@ const HALF_LIFE_DAYS = 14; // a change counts half as much after two weeks (two 
  * Renames are followed: changes made under an older path count for the file's current path (see renamedPath()).
  * Each commit also gets `landed`, when it reached the branch (see landingTimes()). Merge commits are kept, flagged and
  * with no lines or files (git log prints no stats for them), so commit counts match GitHub's; file stats skip them.
+ * A single-parent commit with a merge subject (MERGE_SUBJECT in lib/env.mjs) is flagged the same way, so the
+ * other people's work it brings in is not credited to the person who merged.
  * `changes` lists every file change, newest first, for fileHabits() in lib/habits.mjs.
  * Returns { commits: [[unix, login, added, deleted, landed, files touched, 1 for a merge commit]],
  *           fileChanges: { path: { n, heat, last } },
  *           changes: [[unix, login, current path of the file, renamed or moved in this commit, lines added, deleted]] }.
  */
 export function readCommits(branch) {
-  const log = git('log', branch, '-M', '--format=%x1e%H%x1f%P%x1f%an%x1f%ae%x1f%at', '--numstat');
+  const log = git('log', branch, '-M', '--format=%x1e%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%s', '--numstat');
   const landed = landingTimes(branch);
   const commits = [];
   const fileChanges = {};
@@ -39,10 +41,10 @@ export function readCommits(branch) {
   let newest = null;
   for (const chunk of log.split('\x1e').slice(1)) {
     const [head, ...stats] = chunk.split('\n');
-    const [sha, parents, name, email, at] = head.split('\x1f');
+    const [sha, parents, name, email, at, subject] = head.split('\x1f');
     const t = Number(at);
     const login = resolve(name, email, sha);
-    if (parents.split(' ').length > 1) {
+    if (parents.split(' ').length > 1 || MERGE_SUBJECT.test(subject)) {
       commits.push([t, login, 0, 0, landed.get(sha), 0, 1]);
       continue;
     }
