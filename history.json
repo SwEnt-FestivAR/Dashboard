@@ -465,15 +465,15 @@
  },
  {
   "d": "2026-12-10",
-  "prsOpen": 25,
+  "prsOpen": 20,
   "prsDraft": 11,
-  "issuesOpen": 170,
-  "issuesUnassigned": 28,
-  "issuesClosed": 547,
+  "issuesOpen": 123,
+  "issuesUnassigned": 27,
+  "issuesClosed": 587,
   "screens": {
    "planned": 2,
-   "in-dev": 26,
-   "developed": 4,
+   "in-dev": 16,
+   "developed": 15,
    "finalized": 0
   }
  }
