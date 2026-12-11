@@ -79,7 +79,9 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
         ├── wrapped/             Wrapped tab: a story of slides per person, about the whole project so far
         │   ├── rhythm.js        their commits over time: first day, weeks, lines, favorite hour, streak, time in sessions (pure logic)
         │   ├── work.js          what they built: PRs, reviews, issues, screens, share of today's code, top files and collaborators,
-        │   │                    word of the year, badges, archetype (pure logic)
+        │   │                    word of the year, badges (pure logic)
+        │   ├── traits.js        ~25 measures of how each person works, as percentiles within the team (pure logic)
+        │   ├── personality.js   25 personalities defined by those traits, dealt out so that no two people share one (pure logic)
         │   ├── slides.js        HTML of each slide, in story order (slides with nothing to say are left out)
         │   └── player.js        story player in a <dialog>: progress bars, auto-advance, tap / arrow keys, count-up numbers
         ├── week/

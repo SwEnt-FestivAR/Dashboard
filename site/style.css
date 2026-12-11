@@ -531,6 +531,8 @@ dialog.story::backdrop { background: color-mix(in srgb, var(--story-ink) 85%, tr
 .wr-top li > span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wr-top small { display: block; font-size: 11px; opacity: .7; overflow: hidden; text-overflow: ellipsis; }
 .wr-rank { font-size: 20px; font-weight: 900; }
+.wr-reasons { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 6px; text-align: left; }
+.wr-reasons li { padding: 8px 12px; border-radius: 10px; font-size: 14px; background: color-mix(in srgb, var(--story-text) 13%, transparent); }
 .wr-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: 26px; }
 .wr-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .wr-pills .pill { background: color-mix(in srgb, var(--story-text) 18%, transparent); color: var(--story-text); font-size: 13px; }

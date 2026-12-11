@@ -1,7 +1,8 @@
 // Wrapped tab: a retrospective per person of the whole project so far, from its first commit to NOW, told as a
 // story of slides like the year-end recaps of music and video apps. The tab lists everyone who committed, in their
 // order of arrival; the route "#wrapped/<login>" plays that person's story (see wrapped/player.js), and closing it
-// goes back to "#wrapped". The facts come from wrapped/rhythm.js and wrapped/work.js, the slides from wrapped/slides.js.
+// goes back to "#wrapped". The facts come from wrapped/rhythm.js, wrapped/work.js and wrapped/personality.js, the
+// slides from wrapped/slides.js.
 
 import { $, esc, fmtDate, fmtNum, plural } from '../core/utils.js';
 import { D, NOW, P, color, nameOf } from '../core/store.js';
@@ -9,6 +10,7 @@ import { avatar } from '../core/ui.js';
 import { badges } from '../activity/badges.js';
 import { rhythm } from '../wrapped/rhythm.js';
 import { work } from '../wrapped/work.js';
+import { personalities } from '../wrapped/personality.js';
 import { storySlides } from '../wrapped/slides.js';
 import { storyPlayer } from '../wrapped/player.js';
 
@@ -17,6 +19,7 @@ const ROUTE = '#wrapped';
 const state = {
   player: null, // the story player of the dialog (see setup)
   won: null, // badges() of the human commits, computed on the first story played (it takes a moment)
+  personas: null, // personalities() of everyone, computed with them: they are dealt out to the whole team at once
 };
 
 const html = `
@@ -42,7 +45,8 @@ function play(login, commits) {
   const r = rhythm(login, commits);
   if (!r) return;
   state.won ??= badges(commits);
-  state.player.open(storySlides(login, r, work(login, commits, state.won)), color(login));
+  state.personas ??= personalities(commits, [...new Set(commits.map((c) => c.a))]);
+  state.player.open(storySlides(login, r, work(login, state.won), state.personas[login]), color(login));
 }
 
 function setup() {

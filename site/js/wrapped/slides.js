@@ -111,23 +111,35 @@ function badges({ badges: b }) {
     ${line(`${b.live.length} still yours to defend · ${b.fixed.length} set in stone`, 'muted small')}`;
 }
 
-const archetype = ({ archetype: a }) => `${kicker('🔮 Your FestivAR personality')}<div class="wr-emoji wr-pop">${a.icon}</div>
-  <h2 class="wr-pop">${a.name}</h2>${line(a.line)}
-  ${line(`Your strongest axis: ${a.axis}, ${a.score}% of the team’s best.`, 'muted small')}`;
+/** The reveal of their personality (see ./personality.js), with the one that came second. */
+const personality = (pe) => `${kicker('🔮 Your FestivAR personality')}<div class="wr-emoji wr-pop">${pe.icon}</div>
+  <h2 class="wr-pop">${pe.name}</h2>${line(pe.line)}
+  ${pe.second ? line(`Close second: ${pe.second}`, 'muted small') : ''}`;
 
-function summary(login, r, w) {
+/** Why that personality: their rank on its traits, then the other traits where they stand out in the team. */
+function analysis(pe) {
+  const list = (items) => `<ul class="wr-reasons">${items.map((t) => `<li class="wr-pop">${esc(t)}</li>`).join('')}</ul>`;
+  return `${kicker(`${pe.icon} Why ${pe.name}`)}${list(pe.reasons)}
+    ${pe.standouts.length ? `${line('Where else you stand out:', 'muted')}${list(pe.standouts)}` : ''}
+    ${line('ranks among everyone who committed; no two people share a personality', 'muted small')}`;
+}
+
+function summary(login, r, w, pe) {
   const tiles = [['Commits', fmtNum(r.count)], ['Lines added', `+${fmtNum(r.add)}`], ['PRs merged', w.prs.merged],
     ['Golden hour', `${r.hour}:00`], ['Top file', w.code.topFiles[0] ? fileName(w.code.topFiles[0][0]) : '—'],
     ['Badges', w.badges.live.length + w.badges.fixed.length]];
   return `<div class="wr-card wr-pop">${avatar(login, 'lg')}<div><b>${nameOf(login)}</b>
-      <div class="small">${w.archetype.icon} ${w.archetype.name} · ${r.personaIcon} ${r.persona}</div></div>
+      <div class="small">${pe.icon} ${pe.name} · ${r.personaIcon} ${r.persona}</div></div>
     <dl>${tiles.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
     ${line('Thanks for building FestivAR 💜')}`;
 }
 
-/** The HTML of each slide of `login`'s story, in order, from rhythm() and work(); the empty ones are left out. */
-export function storySlides(login, r, w) {
+/**
+ * The HTML of each slide of `login`'s story, in order, from rhythm(), work() and their personality (see
+ * personalities()); the empty ones are left out.
+ */
+export function storySlides(login, r, w, pe) {
   return [intro(login, r), dayOne(r), commits(r), season(r), lines(r), clock(r), marathon(r), topFiles(w.code),
-    topMates(w.code), legacy(w.code), prs(w), reviews(w), issues(w), word(w), badges(w), archetype(w), summary(login, r, w)]
+    topMates(w.code), legacy(w.code), prs(w), reviews(w), issues(w), word(w), badges(w), personality(pe), analysis(pe), summary(login, r, w, pe)]
     .filter(Boolean);
 }
