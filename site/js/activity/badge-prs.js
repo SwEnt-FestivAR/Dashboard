@@ -2,7 +2,7 @@
 // GraphQL, so most of them only appear when the fetch had a token (D.hasToken); badges with no data are hidden.
 // Returns badge definitions for badges() in ./badges.js.
 
-import { DAY, countBy, fmtDuration, fmtNum, mean, plural, ts } from '../core/utils.js';
+import { DAY, countBy, fmtDuration, fmtNum, fmtPreciseDuration, mean, plural, ts } from '../core/utils.js';
 import { D, NOW, isCompleted } from '../core/store.js';
 import { firstReviewWait, isHuman, peerReviews, reviewMatrix, reviewerStats } from '../reviews/stats.js';
 
@@ -16,8 +16,6 @@ function perAuthor(keep, value) {
   return Object.fromEntries(Object.entries(groups).map(([login, prs]) => [login, value(prs)]));
 }
 
-/** fmtDuration(), with minutes under an hour (fast merges and answers would all read "0h"). */
-const duration = (sec) => (sec < 3600 ? `${Math.round(sec / 60)} min` : fmtDuration(sec));
 
 const openToMerge = (p) => ts(p.m) - ts(p.c);
 const lines = (p) => p.add + p.del;
@@ -116,7 +114,7 @@ export function prBadges() {
     ['👁️', 'Eye of Sauron', 'most reviews given on the PRs of others: nothing gets past it', fromReviews((s) => s.reviews),
       (n) => plural(n, 'review')],
     ['🚀', 'Speedrun', 'PR merged the fastest after being opened', perAuthor(merged, (ps) => Math.min(...ps.map(openToMerge))),
-      duration, true],
+      fmtPreciseDuration, true],
     ['🐌', 'Snail', 'PR that stayed open the longest before being merged', perAuthor(merged, (ps) => Math.max(...ps.map(openToMerge))),
       fmtDuration],
     ['🦣', 'Mammoth', 'biggest merged PR (lines added + deleted)', perAuthor(sized, (ps) => Math.max(...ps.map(lines))),
@@ -147,8 +145,8 @@ export function prBadges() {
     ['⚔️', 'The warrior', 'most reviews in a row on one PR requesting changes or commenting, without approving',
       pushBackRuns(), (n) => `${plural(n, 'review')} in a row`],
     ['🪞', 'Narcissus', 'most comments on their own PRs', ownComments(), (n) => plural(n, 'comment')],
-    ['🧊', 'Ice cube', 'slowest average answer to a review request', fromReviews((s) => s.meanAnswer), duration],
-    ['⚡', 'Flash', 'fastest median answer to a review request', fromReviews((s) => s.medianAnswer), duration, true],
+    ['🧊', 'Ice cube', 'slowest average answer to a review request', fromReviews((s) => s.meanAnswer), fmtPreciseDuration],
+    ['⚡', 'Flash', 'fastest median answer to a review request', fromReviews((s) => s.medianAnswer), fmtPreciseDuration, true],
     ['🐛', 'Exterminator', 'most issues closed as completed, credited to every assignee',
       countBy(D.issues.filter(isCompleted).flatMap((i) => i.as)), (n) => plural(n, 'issue')],
     ['🗄️', 'Cold case', 'solved the issue that stayed open the longest, credited to every assignee', coldCases(), fmtDuration],

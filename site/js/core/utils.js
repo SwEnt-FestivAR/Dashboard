@@ -82,6 +82,9 @@ export function fmtDuration(sec) {
   return sec < DAY ? `${Math.round(sec / 3600)}h` : `${(sec / DAY).toFixed(1)}d`;
 }
 
+/** fmtDuration(), with minutes under an hour (fast merges and answers would all read "0h"). */
+export const fmtPreciseDuration = (sec) => (sec < 3600 ? `${Math.round(sec / 60)} min` : fmtDuration(sec));
+
 /** The items without duplicates, in first-seen order. */
 export const uniq = (items) => [...new Set(items)];
 
