@@ -480,14 +480,14 @@
  {
   "d": "2026-12-11",
   "prsOpen": 13,
-  "prsDraft": 4,
-  "issuesOpen": 70,
-  "issuesUnassigned": 14,
-  "issuesClosed": 642,
+  "prsDraft": 5,
+  "issuesOpen": 62,
+  "issuesUnassigned": 13,
+  "issuesClosed": 651,
   "screens": {
-   "planned": 2,
-   "in-dev": 14,
-   "developed": 18,
+   "planned": 1,
+   "in-dev": 13,
+   "developed": 19,
    "finalized": 0
   }
  }
