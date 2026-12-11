@@ -6,6 +6,7 @@ import { countBy, ts } from '../core/utils.js';
 import { D, isCompleted } from '../core/store.js';
 import { isHuman, peerReviews, readyAt, reviewMatrix } from '../reviews/stats.js';
 import { PROFILE_DIAL, profiles } from '../activity/profiles.js';
+import { isTest } from '../code/files.js';
 import { top } from './rhythm.js';
 
 const TOP_FILES = 5; // "your top tracks"
@@ -55,7 +56,8 @@ function reviewFacts(login) {
 const blameOf = (h) => Object.fromEntries(h.authors.map((a) => [a.login, a.n]));
 
 /**
- * Their share of today's Kotlin code: lines, share of all lines, their TOP_FILES files by lines ([[path, lines]]),
+ * Their share of today's Kotlin code: lines, share of all lines, their TOP_FILES files by lines ([[path, lines]], test files
+ * left out: the app's own code, not the tests around it),
  * their favorite folder (most of their lines), and the TOP_PEOPLE people who wrote lines in the most of their files.
  */
 function codeFacts(login) {
@@ -70,7 +72,7 @@ function codeFacts(login) {
   const mates = countBy(files.flatMap(([, blame]) => Object.keys(blame).filter((l) => l !== login && isHuman(l))));
   return {
     lines, codeShare: total ? lines / total : 0, folder: top(folders)?.[0] || null,
-    topFiles: files.map(([f, blame]) => [f, blame[login]]).sort((a, b) => b[1] - a[1]).slice(0, TOP_FILES),
+    topFiles: files.filter(([f]) => !isTest(f)).map(([f, blame]) => [f, blame[login]]).sort((a, b) => b[1] - a[1]).slice(0, TOP_FILES),
     mates: Object.entries(mates).sort((a, b) => b[1] - a[1]).slice(0, TOP_PEOPLE),
   };
 }

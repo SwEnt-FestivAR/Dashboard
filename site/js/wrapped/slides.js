@@ -62,7 +62,7 @@ function topFiles(c) {
   if (!c.topFiles.length) return null;
   const rows = c.topFiles.map(([f, n], i) => `<li class="wr-pop"><span class="wr-rank">${i + 1}</span>
     <span><b>${fileName(f)}</b><small>${esc(f.split('/').slice(-3, -1).join('/'))}</small></span><span>${fmtNum(n)} lines</span></li>`);
-  return `${kicker('🎧 Your top files')}<ol class="wr-top">${rows.join('')}</ol>${line('the files of today’s code with the most of your lines', 'muted small')}`;
+  return `${kicker('🎧 Your top files')}<ol class="wr-top">${rows.join('')}</ol>${line('the files of the app (tests left out) with the most of your lines', 'muted small')}`;
 }
 
 function topMates(c) {
