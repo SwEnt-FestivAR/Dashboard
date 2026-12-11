@@ -5,6 +5,7 @@ import { $, $$, esc } from './core/utils.js';
 import { D, initStore, repoUrl } from './core/store.js';
 import { TABS } from './tabs/index.js';
 import { initSearch } from './search.js';
+import { initSounds } from './core/sound.js';
 
 async function loadJson(path) {
   const res = await fetch(path, { cache: 'no-cache' });
@@ -43,6 +44,7 @@ function showTab() {
 
 async function boot() {
   initTheme();
+  initSounds($('#soundBtn'));
   let data, status = {};
   try {
     data = await loadJson('data.json');

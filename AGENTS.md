@@ -53,6 +53,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
         ├── search.js            global Ctrl+K search palette
         ├── core/                shared, tab-agnostic code
         │   ├── utils.js         generic helpers (DOM, escaping, dates and weeks, numbers, sumBy, sets). Knows nothing about the data
+        │   ├── sound.js         synthesized sound effects (Web Audio): a sound on every click, sound(name) for the rest, mute button
         │   ├── store.js         the loaded data (D, STATUS, NOW) + data-aware helpers (people, links, ago, isCompleted, assigneesOf)
         │   └── ui.js            reusable HTML pieces (card, listCard, chartCard, avatar, kpis, issueRow, prRow…) + chart helpers (chart, chartOptions)
         ├── screens/             domain code of the Screens tab
@@ -164,6 +165,7 @@ export default {
 
 - **Routes** are `#<tab id>` or `#<tab id>/<argument>`. `main.js` passes the decoded argument to `render(arg)`. For example, the search palette opens `#screens/TaskDetails`, which fills the Screens search box. Use routes to link into a tab: never set another tab's inputs directly.
 - **Global features** that are not tabs live in their own module next to `main.js` and are initialized once from `main.js` after the tabs' `setup()`. Example: `search.js`, the Ctrl+K palette. Its index covers screens, people, PRs and issues; add new kinds of items in `buildIndex()`.
+- **Sounds** (`core/sound.js`, initialized from `main.js`): every click plays a sound chosen from what was clicked. A clickable element can pick its own with `data-sound="<name>"`, or `data-sound="none"` when its action plays one through `sound(name)` (the search button, the Wrapped tiles). Add new sounds to `SOUNDS` there; never load audio files.
 
 - **Each tab owns its UI state** in a module-level `const state = {…}`, with a comment per field. There is no global UI state.
 - Controls update `state`, then call `render()`.

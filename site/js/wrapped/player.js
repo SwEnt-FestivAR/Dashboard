@@ -2,8 +2,11 @@
 // One progress bar per slide on top; a slide moves on by itself after SLIDE_MS (its bar fills through a CSS
 // animation, paused while the pointer is held down). Click or tap the left third (or ←) to go back, the rest
 // (or → / Space) to go on; Escape or × closes it. Numbers marked data-count count up when their slide shows.
+// Each slide plays a note (the next one of a scale, so a story is a little melody), or the sound named by its
+// data-slide-sound; going back, opening and closing have their own sounds (see core/sound.js).
 
 import { fmtNum } from '../core/utils.js';
+import { sound } from '../core/sound.js';
 
 const SLIDE_MS = 7000;
 const COUNT_MS = 900;
@@ -15,7 +18,9 @@ const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').match
 /** Counts the [data-count] numbers inside `box` up from 0 to their value (at once with reduced motion). */
 function countUp(box) {
   const numbers = [...box.querySelectorAll('[data-count]')];
-  if (reducedMotion() || !numbers.length) return;
+  if (!numbers.length) return;
+  sound('count');
+  if (reducedMotion()) return;
   const start = performance.now();
   const step = (now) => {
     const k = Math.min(1, (now - start) / COUNT_MS);
@@ -35,12 +40,15 @@ export function storyPlayer(dialog, onClose) {
   const slide = dialog.querySelector('.story-slide');
   const state = { slides: [], i: 0, pressedAt: 0 };
 
-  const show = (i) => {
+  /** Shows slide i (kept within the story) with its sound; `quiet` skips the sound, for the first slide (open plays one). */
+  const show = (i, quiet = false) => {
+    const from = state.i;
     state.i = Math.max(0, Math.min(state.slides.length - 1, i));
     bars.innerHTML = state.slides.map((_, k) => `<i class="${k < state.i ? 'done' : k === state.i ? 'on' : ''}"><b></b></i>`).join('');
     bars.style.setProperty('--slide-ms', `${SLIDE_MS}ms`);
     slide.className = `story-slide wr-tone-${state.i % TONES}`;
     slide.innerHTML = state.slides[state.i];
+    if (!quiet) sound(state.i < from ? 'back' : slide.querySelector('[data-slide-sound]')?.dataset.slideSound || 'slide', state.i);
     countUp(slide);
   };
 
@@ -64,14 +72,19 @@ export function storyPlayer(dialog, onClose) {
     e.preventDefault();
     show(state.i + move);
   });
-  dialog.addEventListener('close', onClose);
+  dialog.addEventListener('close', () => {
+    sound('close');
+    onClose();
+  });
 
   return {
     open(slides, color) {
       state.slides = slides;
       dialog.style.setProperty('--c', color);
-      show(0);
+      state.i = 0;
+      show(0, true);
       if (!dialog.open) dialog.showModal();
+      sound('open');
     },
     close() {
       if (dialog.open) dialog.close();

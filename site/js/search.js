@@ -4,6 +4,7 @@
 import { $, $$, esc, norm } from './core/utils.js';
 import { D, P, repoUrl } from './core/store.js';
 import { avatar, listItems } from './core/ui.js';
+import { sound } from './core/sound.js';
 
 const MAX_RESULTS = 12;
 
@@ -67,6 +68,7 @@ function open() {
   active = 0;
   renderResults();
   $('#searchDialog').showModal();
+  sound('open');
 }
 
 /** Adds the palette, its keyboard shortcuts and the top-bar button. Call once, after the data is loaded. */

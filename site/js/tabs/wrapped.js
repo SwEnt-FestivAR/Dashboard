@@ -27,7 +27,7 @@ const html = `
   <div class="wr-people" id="wrPeople"></div>
   <dialog class="story" id="wrStory" aria-label="Wrapped story">
     <div class="story-bars"></div>
-    <button class="story-close" aria-label="Close">×</button>
+    <button class="story-close" aria-label="Close" data-sound="none">×</button>
     <div class="story-slide"></div>
   </dialog>`;
 
@@ -35,7 +35,7 @@ const html = `
 const humanCommits = () => D.commits.filter((c) => !P(c.a).bot);
 
 /** HTML of the tile of a person: their color, avatar, name, persona and a play button. */
-const tile = ([login, r]) => `<a class="wr-tile" href="${ROUTE}/${encodeURIComponent(login)}" style="--c:${color(login)}">
+const tile = ([login, r]) => `<a class="wr-tile" href="${ROUTE}/${encodeURIComponent(login)}" style="--c:${color(login)}" data-sound="none">
   ${avatar(login, 'lg')}<b>${nameOf(login)}</b>
   <span class="small">${r.personaIcon} ${r.persona} · ${plural(r.count, 'commit')}</span><span class="wr-play">▶ Play</span>
 </a>`;

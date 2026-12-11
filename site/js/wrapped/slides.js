@@ -1,6 +1,6 @@
 // Wrapped tab, the slides of a person's story, in order: HTML only, from the facts of ./rhythm.js and ./work.js.
 // A slide with nothing to say (no PR, no review data…) is left out. Numbers marked data-count count up when their
-// slide shows (see ./player.js). Every value from GitHub (titles, names, paths) goes through esc() or nameOf().
+// slide shows (see ./player.js), and data-slide-sound picks the sound a slide plays instead of its note. Every value from GitHub (titles, names, paths) goes through esc() or nameOf().
 
 import { esc, fmtDate, fmtNum, fmtPreciseDuration, fmtShortDate, plural, ts } from '../core/utils.js';
 import { P, nameOf } from '../core/store.js';
@@ -112,7 +112,7 @@ function badges({ badges: b }) {
 }
 
 /** The reveal of their personality (see ./personality.js), with the one that came second. */
-const personality = (pe) => `${kicker('🔮 Your FestivAR personality')}<div class="wr-emoji wr-pop">${pe.icon}</div>
+const personality = (pe) => `${kicker('🔮 Your FestivAR personality')}<div class="wr-emoji wr-pop" data-slide-sound="reveal">${pe.icon}</div>
   <h2 class="wr-pop">${pe.name}</h2>${line(pe.line)}
   ${pe.second ? line(`Close second: ${pe.second}`, 'muted small') : ''}`;
 
@@ -128,7 +128,7 @@ function summary(login, r, w, pe) {
   const tiles = [['Commits', fmtNum(r.count)], ['Lines added', `+${fmtNum(r.add)}`], ['PRs merged', w.prs.merged],
     ['Golden hour', `${r.hour}:00`], ['Top file', w.code.topFiles[0] ? fileName(w.code.topFiles[0][0]) : '—'],
     ['Badges', w.badges.live.length + w.badges.fixed.length]];
-  return `<div class="wr-card wr-pop">${avatar(login, 'lg')}<div><b>${nameOf(login)}</b>
+  return `<div class="wr-card wr-pop" data-slide-sound="finale">${avatar(login, 'lg')}<div><b>${nameOf(login)}</b>
       <div class="small">${pe.icon} ${pe.name} · ${r.personaIcon} ${r.persona}</div></div>
     <dl>${tiles.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
     ${line('Thanks for building FestivAR 💜')}`;
