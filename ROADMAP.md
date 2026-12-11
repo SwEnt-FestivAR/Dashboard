@@ -19,6 +19,7 @@ Features validated by the team, with the design choices already made. Implement 
 - [x] **Code tab, navigation graph:** **hand-made SVG**, no library. Screens are laid out in columns by feature, arrows come from FestivAR's navigation code (routes in `navigation/`), the color shows the status, and clicking opens the screen card. The edges are extracted in `scripts/lib/navigation.mjs`, which also reads where the bottom bar leads.
 - [x] **Code tab, hotspots:** files ranked by a 0–100 score: 50% usages by other files, 30% recency-weighted activity, 20% lines (percentiles), with their main owner (unfolding to every author and their share) and bus factor; every file is listed, renames followed.
 - [x] **Global search (Ctrl+K):** a command palette over screens, PRs, issues and people, available on every tab.
+- [x] **Wrapped tab:** a retrospective per person of the whole project so far, as a story of slides (Spotify Wrapped style), route `#wrapped/<login>`, linked from the profile.
 - [x] **History and trends:** curves of open PRs, open issues and screens per status over the semester, from the `data` branch snapshots (see above).
 
 ## Considered and not selected (for now)

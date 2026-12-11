@@ -1,5 +1,5 @@
 // Profile page of one person, reached by the route "#person/<login>" (hidden from the nav):
-// totals, a GitHub-style activity calendar, and their PRs, issues and screens.
+// totals, a GitHub-style activity calendar, and their PRs, issues and screens, plus a link to their Wrapped story.
 
 import { $, DAY, addWeeks, countBy, esc, fmtDate, fmtNum, plural, sumBy, ts, weekStart } from '../core/utils.js';
 import { D, NOW, isCompleted } from '../core/store.js';
@@ -73,6 +73,7 @@ function render(login) {
 
   $('#profileHead').innerHTML = `${avatar(login, 'lg')}
     <div><h2>${esc(p.name)}</h2>${extLink(`https://github.com/${login}`, 'GitHub profile ↗', 'muted small')}</div>
+    <a class="btn" href="#wrapped/${encodeURIComponent(login)}">▶ Their Wrapped</a>
     <a class="btn" href="#contributors">← All contributors</a>`;
   $('#profileKpis').innerHTML = kpis([
     ['Commits', fmtNum(commits.length)],

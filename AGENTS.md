@@ -15,7 +15,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
   - The site is plain HTML, CSS, and native ES modules, plus Chart.js loaded from cdnjs as a global `Chart`.
   - The data script uses only Node built-ins (Node 20+).
   - Keep it that way unless the user explicitly asks otherwise.
-- The site has 10 tabs (Contributors, This week, Screens, Open PRs, Reviews, Milestones, Code, Trends, Activity, and the hidden Profile page), a Ctrl+K search, and is built from four JSON files: the generated `data.json`, the hand-edited `status.json`, and from the `data` branch the daily `history.json` and `badges.json` (when each badge first appeared).
+- The site has 11 tabs (Contributors, This week, Screens, Open PRs, Reviews, Milestones, Code, Trends, Activity, Wrapped, and the hidden Profile page), a Ctrl+K search, and is built from four JSON files: the generated `data.json`, the hand-edited `status.json`, and from the `data` branch the daily `history.json` and `badges.json` (when each badge first appeared).
 
 ## 2. File organization
 
@@ -76,6 +76,12 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
         │   ├── charts.js        Chart.js charts: daily areas, race and its replay, git blame doughnut, commit scatters
         │   ├── profiles.js      per-person profile (6 axes, % of the team's best), drawn as radars (pure logic)
         │   └── clocks.js        radar charts over a dial: commits per hour, minute or weekday, and the profiles
+        ├── wrapped/             Wrapped tab: a story of slides per person, about the whole project so far
+        │   ├── rhythm.js        their commits over time: first day, weeks, lines, favorite hour, streak, time in sessions (pure logic)
+        │   ├── work.js          what they built: PRs, reviews, issues, screens, share of today's code, top files and collaborators,
+        │   │                    word of the year, badges, archetype (pure logic)
+        │   ├── slides.js        HTML of each slide, in story order (slides with nothing to say are left out)
+        │   └── player.js        story player in a <dialog>: progress bars, auto-advance, tap / arrow keys, count-up numbers
         ├── week/
         │   └── issues.js        This week: issues per person, unassigned user stories / tasks (+ their Markdown)
         ├── reviews/
@@ -100,6 +106,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
             ├── code.js          file graph and list + navigation graph + hotspots (data.files, data.navigation, data.hotspots)
             ├── trends.js        curves from history.json (loaded on first display) + the charts of trends/
             ├── activity.js      per contributor: badges, profiles, daily areas, scatter, race, blame doughnut, clocks, heatmaps
+            ├── wrapped.js       everyone who committed as tiles; route #wrapped/<login> plays their story
             └── person.js        profile page, hidden from the nav, route #person/<login>
 ```
 
@@ -110,7 +117,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
 ### Dependency direction
 
 ```
-main.js ──> tabs/index.js ──> tabs/*.js ──> screens/*.js, code/*.js, reviews/*.js, trends/*.js, week/*.js, activity/*.js ──> core/ui.js ──> core/store.js ──> core/utils.js
+main.js ──> tabs/index.js ──> tabs/*.js ──> screens/*.js, code/*.js, reviews/*.js, trends/*.js, week/*.js, activity/*.js, wrapped/*.js ──> core/ui.js ──> core/store.js ──> core/utils.js
 ```
 
 - Imports only go **left to right** (downwards).

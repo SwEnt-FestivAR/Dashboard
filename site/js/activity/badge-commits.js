@@ -18,7 +18,7 @@ export function perAuthor(commits, value) {
 }
 
 /** Longest run of consecutive local days with at least one of the unix times. */
-function longestStreak(times) {
+export function longestStreak(times) {
   const days = [...new Set(times.map(dayStart))].sort((a, b) => a - b);
   let best = 0, run = 0, prev = null;
   for (const day of days) {
