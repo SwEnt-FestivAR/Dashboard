@@ -65,7 +65,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
         │   ├── code-charts.js   Trends charts drawn from data.json (the git history of the semester, PRs per day)
         │   └── heatmap.js       commits per weekday × hour, as an HTML table (whole team on Trends, per person on Activity)
         ├── activity/
-        │   ├── badges.js        fun titles: ranks and picks each winner, splits live and fixed badges, builds the cards (live ones flip to their ranking), NEW stickers and the count per person
+        │   ├── badges.js        fun titles: ranks and picks each winner (everyone tied on the record wins), splits live and fixed badges, builds the cards (live ones flip to their ranking), NEW stickers and the count per person
         │   ├── badge-clock.js   badge definitions about the exact moment of commits (mirror times, midnight, short nights)
         │   ├── badge-firsts.js  fixed badge definitions: first commit, PR, review, issue, test, screen, label, revert, week openers, jubilees
         │   ├── badge-commits.js badge definitions about when and how people commit

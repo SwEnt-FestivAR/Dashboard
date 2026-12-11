@@ -1,5 +1,6 @@
 // Fun titles of the Activity tab. Each badge goes to the person (or pair) with the highest value, or the lowest
-// for the "lowest wins" ones; a badge nobody qualifies for is hidden. The definitions live by theme in
+// for the "lowest wins" ones; on a tie, everyone sharing the record wins it (and it counts for each of them in the
+// badge tally). A badge nobody qualifies for is hidden. The definitions live by theme in
 // badge-commits.js, badge-clock.js, badge-code.js, badge-prs.js, badge-titles.js, badge-absurd.js and badge-firsts.js (the fixed ones):
 // [icon, title, rule, { login: value }, format(value, login), lowest wins?]. A pair is written "loginA loginB".
 // Badges are either live (a record anyone can still beat, so the winner may change at the next refresh) or fixed
@@ -8,7 +9,7 @@
 // The badges first shown less than a day ago, plus the NEW_BEFORE latest ones before them (dates from badges.json,
 // see scripts/badge-dates.mjs), wear a NEW sticker.
 
-import { DAY } from '../core/utils.js';
+import { DAY, uniq } from '../core/utils.js';
 import { NOW, P, color, nameOf } from '../core/store.js';
 import { avatar } from '../core/ui.js';
 import { absurdBadges } from './badge-absurd.js';
@@ -32,18 +33,26 @@ function ranking(values, lowest) {
 /** A link to a person's profile, with their avatar. */
 const who = (login) => `<a class="badge-who" href="#person/${encodeURIComponent(login)}">${avatar(login, 'sm')} ${nameOf(login)}</a>`;
 
+/** Competition ranks of sorted [[key, value]] rows: equal values share a rank, the next one skips (1, 1, 3). */
+const ranks = (rows) => rows.reduce((out, [, v], i) => [...out, i && v === rows[i - 1][1] ? out[i - 1] : i + 1], []);
+
 /**
- * Won badges among the definitions: [{ icon, title, rule, logins, value: text }]. With `ranked`, each also gets
- * `ranking`: [{ logins, value: text, share: 0..1 of the winner's record }], best first, for the back of the card.
+ * Won badges among the definitions: [{ icon, title, rule, logins, value: text, tied }]. `logins` are everyone
+ * holding the record, so several people (or pairs) when they tie; `tied` tells it. With `ranked`, each also gets
+ * `ranking`: [{ rank, logins, value: text, share: 0..1 of the winner's record }], best first, for the back of the card.
  */
 const won = (definitions, ranked) => definitions.flatMap(([icon, title, rule, values, fmt, lowest]) => {
   const rows = ranking(values, lowest);
   if (!rows.length) return [];
-  const [key, best] = rows[0];
-  const badge = { icon, title, rule, logins: key.split(' '), value: fmt(best, key) };
+  const best = rows[0][1];
+  const winners = rows.filter(([, v]) => v === best).map(([key]) => key);
+  const badge = { icon, title, rule, logins: uniq(winners.flatMap((key) => key.split(' '))), value: fmt(best, winners[0]),
+    tied: winners.length > 1 };
   if (ranked) {
     const share = (v) => (lowest ? (v ? best / v : 1) : v / best);
-    badge.ranking = rows.map(([k, v]) => ({ logins: k.split(' '), value: fmt(v, k), share: Math.max(0, Math.min(1, share(v))) }));
+    const rank = ranks(rows);
+    badge.ranking = rows.map(([k, v], i) => ({ rank: rank[i], logins: k.split(' '), value: fmt(v, k),
+      share: Math.max(0, Math.min(1, share(v))) }));
   }
   return [badge];
 });
@@ -77,7 +86,7 @@ const podiumSpot = ([l, nLive, nFixed], i) => `<div class="podium-spot podium-${
 </div>`;
 
 /**
- * HTML of the badge count of each of the logins, most badges first (a pair's badge counts for both): the top 3 on a
+ * HTML of the badge count of each of the logins, most badges first (a pair's or a tied badge counts for each winner): the top 3 on a
  * podium with gold, silver and bronze crowns, everyone else as cards below it.
  */
 export function badgeTallyHtml({ live, fixed }, logins) {
@@ -100,10 +109,10 @@ export function newTitles(list, firstSeen) {
   return new Set(dated.slice(0, lastDay + NEW_BEFORE).map(([title]) => title));
 }
 
-/** HTML of the back of a live badge: everyone's value, best first, with a bar as a share of the record. */
+/** HTML of the back of a live badge: everyone's value, best first (ties share a rank), with a bar as a share of the record. */
 function rankingHtml(b) {
-  const rows = b.ranking.slice(0, RANKING_ROWS).map((r, i) => `<li>
-  <span class="rank-n">${i + 1}</span><span class="rank-who">${r.logins.map((l) => `${avatar(l, 'sm')} ${nameOf(l)}`).join(' + ')}</span>
+  const rows = b.ranking.slice(0, RANKING_ROWS).map((r) => `<li>
+  <span class="rank-n">${r.rank}</span><span class="rank-who">${r.logins.map((l) => `${avatar(l, 'sm')} ${nameOf(l)}`).join(' + ')}</span>
   <span class="rank-v">${r.value}</span>
   <span class="rank-bar"><i style="width:${(r.share * 100).toFixed(1)}%;--c:${color(r.logins[0])}"></i></span>
 </li>`).join('');
@@ -111,10 +120,10 @@ function rankingHtml(b) {
   return `<b>${b.icon} ${b.title}</b><ol class="ranking">${rows}</ol>${more > 0 ? `<div class="muted small">+${more} more</div>` : ''}`;
 }
 
-/** HTML of the front of a badge card. */
+/** HTML of the front of a badge card: every winner, and a "tie" pill when several people share the record. */
 const frontHtml = (b) => `<div class="badge-icon">${b.icon}</div>
   <div><b>${b.title}</b><div class="muted small">${b.rule}</div>
-    ${b.logins.map(who).join('')}<span class="pill info">${b.value}</span></div>`;
+    ${b.logins.map(who).join('')}<span class="pill info">${b.value}</span>${b.tied ? ' <span class="pill warn">tie</span>' : ''}</div>`;
 
 /**
  * HTML of the badge cards; the titles in `isNew` (see newTitles) get a NEW sticker. A badge with a `ranking`
