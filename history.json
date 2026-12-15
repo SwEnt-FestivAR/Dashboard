@@ -535,15 +535,15 @@
  },
  {
   "d": "2026-12-15",
-  "prsOpen": 11,
+  "prsOpen": 10,
   "prsDraft": 5,
-  "issuesOpen": 47,
+  "issuesOpen": 46,
   "issuesUnassigned": 9,
-  "issuesClosed": 667,
+  "issuesClosed": 668,
   "screens": {
    "planned": 1,
-   "in-dev": 12,
-   "developed": 20,
+   "in-dev": 11,
+   "developed": 21,
    "finalized": 0
   }
  }
