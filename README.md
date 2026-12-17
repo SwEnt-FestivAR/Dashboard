@@ -5,8 +5,6 @@
   </a>
 </p>
 
-# FestivAR Dashboard
-
 A static dashboard for [SwEnt-FestivAR/FestivAR](https://github.com/SwEnt-FestivAR/FestivAR), deployed to GitHub Pages by GitHub Actions. It only **reads** FestivAR (git clone + public API) and never changes it.
 
 **Tabs**
