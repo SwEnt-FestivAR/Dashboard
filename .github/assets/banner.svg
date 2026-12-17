@@ -1,0 +1,38 @@
+<!-- Co-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com> -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#121410"/>
+      <stop offset="0.55" stop-color="#193335"/>
+      <stop offset="1" stop-color="#287582"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#3DD6F5" fill-opacity="0.12"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="300" rx="20" fill="url(#bg)"/>
+  <rect width="1200" height="300" rx="20" fill="url(#grid)"/>
+
+  <g transform="translate(760 45)" fill="none" stroke="#3DD6F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 190 H370" stroke-opacity="0.6"/>
+    <path d="M0 140 H370 M0 90 H370 M0 40 H370" stroke-opacity="0.15" stroke-dasharray="3 6"/>
+    <g stroke-opacity="0.9">
+      <rect x="20" y="130" width="30" height="60" rx="6" fill="#3DD6F5" fill-opacity="0.14"/>
+      <rect x="72" y="95" width="30" height="95" rx="6" fill="#3DD6F5" fill-opacity="0.14"/>
+      <rect x="124" y="115" width="30" height="75" rx="6" fill="#3DD6F5" fill-opacity="0.14"/>
+      <rect x="176" y="60" width="30" height="130" rx="6" fill="#3DD6F5" fill-opacity="0.14"/>
+      <rect x="228" y="80" width="30" height="110" rx="6" fill="#3DD6F5" fill-opacity="0.14"/>
+      <rect x="280" y="30" width="30" height="160" rx="6" fill="#3DD6F5" fill-opacity="0.28"/>
+    </g>
+    <polyline points="35,110 87,75 139,95 191,40 243,60 295,10" stroke-width="2.5"/>
+    <g stroke="none"><circle cx="35" cy="110" r="4.5" fill="#3DD6F5"/><circle cx="87" cy="75" r="4.5" fill="#3DD6F5"/><circle cx="139" cy="95" r="4.5" fill="#3DD6F5"/><circle cx="191" cy="40" r="4.5" fill="#3DD6F5"/><circle cx="243" cy="60" r="4.5" fill="#3DD6F5"/><circle cx="295" cy="10" r="4.5" fill="#3DD6F5"/></g>
+  </g>
+
+  <rect x="64" y="62" width="44" height="4" rx="2" fill="#3DD6F5"/>
+  <g font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" fill="#F2F4EC">
+    <text x="64" y="102" font-size="18" font-weight="600" letter-spacing="4" fill="#3DD6F5">LIVE PROJECT METRICS</text>
+    <text x="62" y="164" font-size="58" font-weight="800">Dashboard</text>
+    <text x="64" y="208" font-size="23" font-weight="500" fill="#C2C6B4">Contributors, reviews, trends and badges</text>
+  </g>
+</svg>

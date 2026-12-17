@@ -1,3 +1,10 @@
+<!-- Co-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com> -->
+<p align="center">
+  <a href="https://swent-festivar.github.io/Dashboard/" title="Open the Dashboard site">
+    <img src=".github/assets/banner.svg" alt="Dashboard: open the site" width="100%"/>
+  </a>
+</p>
+
 # FestivAR Dashboard
 
 A static dashboard for [SwEnt-FestivAR/FestivAR](https://github.com/SwEnt-FestivAR/FestivAR), deployed to GitHub Pages by GitHub Actions. It only **reads** FestivAR (git clone + public API) and never changes it.

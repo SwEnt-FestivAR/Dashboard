@@ -27,6 +27,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
 ├── aliases.json                 git email/name -> GitHub login, for unlinked commits
 ├── .github/workflows/deploy.yml clone FestivAR -> fetch data -> deploy site/ to Pages
 ├── .github/workflows/refresh.yml 2-hour loop: waits 2 h, starts deploy.yml, restarts itself (GitHub drops most crons); off Thu → Fri 11:00
+├── .github/assets/banner.svg    the banner at the top of README.md
 ├── scripts/
 │   ├── fetch-data.mjs           builds site/data.json: documents its schema at the top, then orchestrates lib/
 │   ├── lib/
