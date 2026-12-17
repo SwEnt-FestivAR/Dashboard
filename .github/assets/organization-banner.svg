@@ -1,0 +1,42 @@
+<!-- Co-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com> -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#121410"/>
+      <stop offset="0.55" stop-color="#343631"/>
+      <stop offset="1" stop-color="#7C7E76"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#E6E9DC" fill-opacity="0.12"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="300" rx="20" fill="url(#bg)"/>
+  <rect width="1200" height="300" rx="20" fill="url(#grid)"/>
+
+  <g transform="translate(760 45)" fill="none" stroke="#E6E9DC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M185 105 L185.0 17.0" stroke="#D9FF3D" stroke-opacity="0.7"/>
+    <path d="M185 105 L302.3 50.1" stroke="#3DD6F5" stroke-opacity="0.7"/>
+    <path d="M185 105 L331.2 124.6" stroke="#4DF0A8" stroke-opacity="0.7"/>
+    <path d="M185 105 L250.1 184.3" stroke="#B388FF" stroke-opacity="0.7"/>
+    <path d="M185 105 L119.9 184.3" stroke="#FFB955" stroke-opacity="0.7"/>
+    <path d="M185 105 L38.8 124.6" stroke="#FF7A9C" stroke-opacity="0.7"/>
+    <path d="M185 105 L67.7 50.1" stroke="#7C9CFF" stroke-opacity="0.7"/>
+    <circle cx="185.0" cy="17.0" r="15" fill="#D9FF3D" fill-opacity="0.25" stroke="#D9FF3D"/>
+    <circle cx="302.3" cy="50.1" r="15" fill="#3DD6F5" fill-opacity="0.25" stroke="#3DD6F5"/>
+    <circle cx="331.2" cy="124.6" r="15" fill="#4DF0A8" fill-opacity="0.25" stroke="#4DF0A8"/>
+    <circle cx="250.1" cy="184.3" r="15" fill="#B388FF" fill-opacity="0.25" stroke="#B388FF"/>
+    <circle cx="119.9" cy="184.3" r="15" fill="#FFB955" fill-opacity="0.25" stroke="#FFB955"/>
+    <circle cx="38.8" cy="124.6" r="15" fill="#FF7A9C" fill-opacity="0.25" stroke="#FF7A9C"/>
+    <circle cx="67.7" cy="50.1" r="15" fill="#7C9CFF" fill-opacity="0.25" stroke="#7C9CFF"/>
+    <circle cx="185" cy="105" r="28" fill="#E6E9DC" fill-opacity="0.18"/>
+    <circle cx="185" cy="105" r="9" fill="#E6E9DC" stroke="none"/>
+  </g>
+
+  <rect x="64" y="62" width="44" height="4" rx="2" fill="#E6E9DC"/>
+  <g font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" fill="#F2F4EC">
+    <text x="64" y="102" font-size="18" font-weight="600" letter-spacing="4" fill="#E6E9DC">THE ORGANIZATION</text>
+    <text x="62" y="164" font-size="58" font-weight="800">All repositories</text>
+    <text x="64" y="208" font-size="23" font-weight="500" fill="#C2C6B4">Every FestivAR project in one place</text>
+  </g>
+</svg>

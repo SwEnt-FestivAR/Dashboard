@@ -68,3 +68,11 @@ node scripts/serve.mjs
 It needs Node 20 or newer, and nothing to install. Then open http://localhost:8080. Without a `GITHUB_TOKEN`, the GitHub API allows only 60 requests per hour, the Open PRs tab skips reviews and CI status, the Reviews tab only shows PR closing times, and the badges about reviews, PR sizes and reopened issues are hidden. Set `CACHE_DIR=.cache` to cache API responses between runs. Locally, the Trends tab only shows the curves from the git history, because `history.json` only exists on the deployed site; for the same reason (`badges.json`), no badge is marked NEW.
 
 `aliases.json` maps git emails or names that are not linked to a GitHub account onto a login, for example `"florian.chatelain@gmail.com": "ShymYoshi"`.
+
+---
+
+<p align="center">
+  <a href="https://github.com/SwEnt-FestivAR" title="All the repositories of FestivAR">
+    <img src=".github/assets/organization-banner.svg" alt="All the repositories of FestivAR: open the organization page" width="100%"/>
+  </a>
+</p>
