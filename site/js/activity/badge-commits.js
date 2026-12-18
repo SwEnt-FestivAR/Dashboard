@@ -2,7 +2,7 @@
 // written, in the viewer's local time. Each function returns badge definitions for badges() in ./badges.js.
 
 import { DAY, addDays, addWeeks, countBy, dayStart, fmtDate, fmtNum, mean, plural, weekStart } from '../core/utils.js';
-import { D, NOW } from '../core/store.js';
+import { D, NOW, PROJECT_END, weekOf } from '../core/store.js';
 
 const MIN_COMMITS = 20; // below this, shares and regularity say nothing about a person
 const MIN_LINES = 1000; // below this, the balance of added and deleted lines says nothing
@@ -31,13 +31,14 @@ export function longestStreak(times) {
 
 /**
  * { login: number of weeks (Friday 12:00 → Friday 12:00) in which they wrote the first commit of the week, or the
- * `last` one before the deadline }. The current week has no last commit yet, so it only counts for the first.
+ * `last` one before the deadline }. The current week has no last commit yet, so it only counts for the first,
+ * unless the project is over.
  */
 function edgeOfWeek(commits, last = false) {
   const edge = {};
   for (const c of commits) {
-    const week = weekStart(c.t);
-    if (last && week === weekStart(NOW)) continue;
+    const week = weekOf(c.t);
+    if (last && !PROJECT_END && week === weekOf(NOW)) continue;
     if (!edge[week] || (last ? c.t > edge[week].t : c.t < edge[week].t)) edge[week] = c;
   }
   return countBy(Object.values(edge).map((c) => c.a));
@@ -77,9 +78,9 @@ const clock = (hours) => `${Math.floor(hours) % 24}:${String(Math.round((hours %
 
 /** Coefficient of variation of the commits per week, from their first to their last week (null under 4 weeks). */
 function weeklyVariation(cs) {
-  const counts = countBy(cs.map((c) => weekStart(c.t)));
+  const counts = countBy(cs.map((c) => weekOf(c.t)));
   const weeks = [];
-  for (let w = weekStart(Math.min(...cs.map((c) => c.t))); w <= weekStart(NOW); w = addWeeks(w, 1)) weeks.push(counts[w] || 0);
+  for (let w = weekOf(Math.min(...cs.map((c) => c.t))); w <= weekOf(NOW); w = addWeeks(w, 1)) weeks.push(counts[w] || 0);
   if (weeks.length < 4 || cs.length < MIN_COMMITS) return null;
   const avg = mean(weeks);
   return Math.sqrt(mean(weeks.map((n) => (n - avg) ** 2))) / avg;

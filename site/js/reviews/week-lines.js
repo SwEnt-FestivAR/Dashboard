@@ -1,4 +1,4 @@
-// Lines reviewed and merged per person during a week, for the Open PRs tab (pure logic). PR sizes (add, del)
+// Lines reviewed and merged per person during the current week, for the Open PRs tab (pure logic). PR sizes (add, del)
 // come from GraphQL, so this only has data when the fetch had a token (D.hasToken).
 
 import { ts } from '../core/utils.js';
@@ -19,10 +19,10 @@ function linesBy(pairs) {
 
 const sized = () => D.prs.filter((p) => p.add != null);
 
-/** Per reviewer: the PRs of others they reviewed in [from, to), however many times, and their lines. */
-export const reviewedLines = (from, to) => linesBy(sized().flatMap((pr) =>
-  [...new Set(peerReviews(pr).filter((r) => r.t >= from && r.t < to).map((r) => r.login))].map((login) => [login, pr])));
+/** Per reviewer: the PRs of others they reviewed since `from`, however many times, and their lines. */
+export const reviewedLines = (from) => linesBy(sized().flatMap((pr) =>
+  [...new Set(peerReviews(pr).filter((r) => r.t >= from).map((r) => r.login))].map((login) => [login, pr])));
 
-/** Per author: their PRs merged in [from, to) and their lines. */
-export const mergedLines = (from, to) => linesBy(sized()
-  .filter((p) => p.m && isHuman(p.a) && ts(p.m) >= from && ts(p.m) < to).map((pr) => [pr.a, pr]));
+/** Per author: their PRs merged since `from` and their lines. */
+export const mergedLines = (from) => linesBy(sized()
+  .filter((p) => p.m && isHuman(p.a) && ts(p.m) >= from).map((pr) => [pr.a, pr]));

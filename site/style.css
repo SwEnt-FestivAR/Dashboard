@@ -479,6 +479,22 @@ dialog pre { background: var(--surface2); padding: 12px; border-radius: 10px; fo
 .heatmap.small td { height: 11px; border-radius: 2px; }
 .heatmap td { height: 22px; border-radius: 4px; background: color-mix(in srgb, var(--accent) calc(var(--k) * 100%), var(--surface2)); }
 
+/* ---------- End-of-project party (js/party.js): lets every click through ---------- */
+.party { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; pointer-events: none;
+  animation: party-out .6s ease-in 6.4s forwards; }
+.party canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.party-card { position: relative; max-width: 460px; padding: 26px 30px; text-align: center; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 12px 48px rgba(0, 0, 0, .25);
+  animation: party-in .5s cubic-bezier(.2, 1.5, .4, 1); }
+.party-card h2 { font-size: 24px; }
+.party-card p { margin: 8px 0 16px; }
+.party-icon { font-size: 46px; animation: party-sway .5s ease-in-out 6 alternate; }
+.party-numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; }
+@keyframes party-in { from { opacity: 0; transform: translateY(24px) scale(.8); } }
+@keyframes party-out { to { opacity: 0; } }
+@keyframes party-sway { from { transform: rotate(-12deg); } to { transform: rotate(12deg) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .party-card, .party-icon { animation: none; } }
+
 /* ---------- Wrapped tab: people and story player ---------- */
 .wr-hero h2 { font-size: 24px; margin: 4px 0 8px; }
 .wr-hero p { margin: 0; max-width: 760px; }

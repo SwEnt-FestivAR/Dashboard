@@ -23,10 +23,9 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
 .
 ├── AGENTS.md / CLAUDE.md        this guide (CLAUDE.md just imports it)
 ├── README.md                    user documentation (features, statuses, deployment)
-├── status.json                  manual screen statuses — edited by the team, by hand
+├── status.json                  manual screen statuses and the end of the project (projectEnd) — edited by the team, by hand
 ├── aliases.json                 git email/name -> GitHub login, for unlinked commits
 ├── .github/workflows/deploy.yml clone FestivAR -> fetch data -> deploy site/ to Pages
-├── .github/workflows/refresh.yml 2-hour loop: waits 2 h, starts deploy.yml, restarts itself (GitHub drops most crons); off Thu → Fri 11:00
 ├── .github/assets/banner.svg    the banner at the top of README.md
 ├── .github/assets/organization-banner.svg  the banner linking to the organization page, at the end of README.md
 ├── scripts/
@@ -53,6 +52,7 @@ This repo is a static dashboard about the Android app repo [SwEnt-FestivAR/Festi
     └── js/
         ├── main.js              entry: load JSON, build nav + sections from the registry, hash routing, theme
         ├── search.js            global Ctrl+K search palette
+        ├── party.js             end-of-project party: confetti and final numbers on arrival, replayed by the 🎉 button
         ├── core/                shared, tab-agnostic code
         │   ├── utils.js         generic helpers (DOM, escaping, dates and weeks, numbers, sumBy, sets). Knows nothing about the data
         │   ├── sound.js         synthesized sound effects (Web Audio): a sound on every click, sound(name) for the rest, mute button
@@ -183,7 +183,7 @@ export default {
   - planned = only named in an open issue
   - in-dev = Screen or ViewModel missing on main, OR an open issue about it (`unitIssues`) (`inDevReasons` lists which; the card shows them on hover)
   - developed = Screen and ViewModel on main, no open issue. Branches and open PRs touching files already on main do NOT make a screen in-dev (they are only shown on the card)
-  - finalized = manual only, set in `status.json` (with `since`, the date it starts on the timeline)
+  - finalized = set in `status.json` (with `since`, the date it starts on the timeline), or any screen once the project is over
 
   These rules were chosen by the team; tests are shown on the cards but don't affect the status. They are written once, in `autoStatus(u, t)` and `inDevReasons(u, t)` of `screens/units.js`, which take a date (`NOW` by default): the cards use today, and the timeline (`statusPeriods`) replays them in the past from file `created` dates and issue open/close dates. So a rule must stay computable from those dates; change it there only.
 - **Hotspots** (`hotspots()` in `scripts/lib/repo.mjs`): score out of 100 = 50% usages + 30% heat + 20% lines, where each criterion is a mid-rank percentile among production files (`app/src/main`). Usages = other production files mentioning the file's class name; heat = recency-weighted activity (each change halved every 14 days, weighted by log of lines changed). The priority order (usages > activity > size) was chosen by the team: change `WEIGHTS` there if it changes, and update the explanation text in `tabs/code.js` and the README.
@@ -195,14 +195,18 @@ export default {
 - **Issues of a screen** (`unitIssues`) = open issues whose normalized title contains the screen key, plus the numbers listed in `status.json → screens[id].issues`.
 - **Planned screens** (`plannedUnits`) are derived in the browser, in the Screens tab `setup()`, from open issue titles such as "… the X Screen/ViewModel". One is created only when no unit named X exists yet. When a PR creates the file, the real unit replaces it automatically.
 - **Site modules shared with Node**: `scripts/snapshot.mjs` imports `site/js/core/store.js` and `site/js/screens/units.js`, so the history uses exactly the same status rules as the Screens tab, and `scripts/badge-dates.mjs` imports `site/js/activity/badges.js`, so it dates exactly the badges the Activity tab shows. Keep those modules (and everything they import, including the `badge-*.js` files) free of DOM access at import time: touch `document` only inside functions.
-- **Weeks** run from **Friday 12:00 to the next Friday 12:00**, in the viewer's local time (`WEEK_START` in `core/utils.js`). Always group by week with `weekStart(t)` and move between weeks with `addWeeks(t, n)` (never `± 7 * DAY`, which drifts by an hour at daylight-saving changes). The This week tab, the "Approved this week" kanban column, the weekly charts, the "First one in" and "Week n opener" badges and the columns of the profile calendar all follow this.
+- **Weeks** run from **Friday 12:00 to the next Friday 12:00**, in the viewer's local time (`WEEK_START` in `core/utils.js`). Always group by week with `weekOf(t)` (`core/store.js`; `weekStart(t)` is the raw calendar) and move between weeks with `addWeeks(t, n)` (never `± 7 * DAY`, which drifts by an hour at daylight-saving changes). The This week tab, the "Approved this week" kanban column, the weekly charts, the "First one in" and "Week n opener" badges and the columns of the profile calendar all follow this.
 - **Commit dates**: commits and lines count when they reached the default branch (`landed`, their PR merge) in the weekly charts of Contributors and in the daily charts of Trends. Everywhere else they use the time the commit was written (`t`), to show when people actually work: the Activity tab, the badges, the commit heatmap of Trends, the per-person totals of Contributors (period filter), the "Most active" list of This week and the profile calendar.
 - **Merge commits** are in `data.json` (flag `merge`, 0 lines, 0 files). A single-parent commit titled "Merge branch … into …"
   (`MERGE_SUBJECT` in `scripts/lib/env.mjs`, left by `git merge --squash` or a merge recommitted after conflicts) counts as a merge
   too: its diff is other people's work. `initStore()` moves them to `D.merges`: they only count
   in the team's commit total of Contributors (matching GitHub's count) and as "+N merge commits" on each person's card. Per-person
   counts, charts and badges use `D.commits`, merges left out.
-- **"Now"** is `NOW` = `data.generatedAt`, never `Date.now()`. Ages and periods are relative to the last data refresh. (Exception: the `since` date written by the status dialog is today's date.)
+- **End of the project:** `projectEnd` in `status.json`. Once the data is more recent than it, the store exports it as `PROJECT_END` (null before)
+  and `NOW` stays at the last second of the project: every screen is finalized, no new week, day or snapshot is added, and later (manual)
+  builds only refresh the data. Anything that happens after the end counts in the last week, so find the week of an event with `weekOf(t)`
+  of `core/store.js`. Only the badges' NEW stickers follow the real build date. Remove `projectEnd` to resume.
+- **"Now"** is `NOW` = `data.generatedAt` (frozen at the end of the project, see above), never `Date.now()`. Ages and periods are relative to the last data refresh. (Exception: the `since` date written by the status dialog is today's date.)
 
 ## 4. Recipes
 

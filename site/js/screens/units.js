@@ -2,18 +2,19 @@
 // status periods over time, linked issues and planned screens. Pure logic, no HTML except the status bar.
 
 import { norm, plural, ts } from '../core/utils.js';
-import { D, NOW, STATUS, assigneesOf } from '../core/store.js';
+import { D, NOW, PROJECT_END, STATUS, assigneesOf } from '../core/store.js';
 
 /**
  * Screen statuses, in progress order. `css` names the color variable in style.css (:root).
- * planned / in-dev / developed are computed by autoStatus(); finalized is only set by hand in status.json.
+ * planned / in-dev / developed are computed by autoStatus(); finalized is set by hand in status.json, and is the
+ * status of every screen once the project is over (PROJECT_END).
  * To add a status, add it here and its --s-* color in style.css.
  */
 export const STATUSES = [
   { id: 'planned', label: 'Planned', css: '--s-planned', desc: 'Not in the code yet, only mentioned in an open issue' },
   { id: 'in-dev', label: 'In development', css: '--s-indev', desc: 'Screen or ViewModel missing on main, or open issues about it' },
   { id: 'developed', label: 'Developed', css: '--s-developed', desc: 'Screen and ViewModel on main, no open issue about it' },
-  { id: 'finalized', label: 'Finalized', css: '--s-finalized', desc: 'Done and validated by the team (set by hand in status.json)' },
+  { id: 'finalized', label: 'Finalized', css: '--s-finalized', desc: 'Done and validated by the team (set by hand in status.json), or the project is over' },
 ];
 /** The STATUSES entry of a status id (undefined for an unknown id). */
 export const statusInfo = (id) => STATUSES.find((s) => s.id === id);
@@ -55,11 +56,12 @@ function autoStatus(u, t = NOW) {
   return inDevReasons(u, t).length ? 'in-dev' : 'developed';
 }
 
-/** Effective status: a valid status.json entry (in practice "finalized") wins over autoStatus(). */
+/** Effective status: a valid status.json entry wins, then "finalized" once the project is over, then autoStatus(). */
 export function unitStatus(u) {
   const manual = STATUS.screens[unitId(u)];
   const isManual = Boolean(statusInfo(manual?.status));
-  return { status: isManual ? manual.status : autoStatus(u), manual: isManual, note: manual?.note };
+  const auto = PROJECT_END ? 'finalized' : autoStatus(u);
+  return { status: isManual ? manual.status : auto, manual: isManual, note: manual?.note };
 }
 
 /**
@@ -67,6 +69,7 @@ export function unitStatus(u) {
  * the last one ending at NOW. The automatic status can only change when a file is created or an issue about it
  * is opened or closed, so autoStatus() is evaluated once between each pair of those dates (equal neighbours
  * are merged, and nothing is drawn before the screen existed in any form). See withManualStatus() for status.json.
+ * Once the project is over, every screen without a manual status ends with an endless finalized period.
  */
 export function statusPeriods(u) {
   const dates = [
@@ -81,6 +84,9 @@ export function statusPeriods(u) {
     if (last?.status === status) last.to = to;
     else if (status) periods.push({ status, from, to });
   });
+  if (PROJECT_END && !statusInfo(STATUS.screens[unitId(u)]?.status)) {
+    return [...periods, { status: 'finalized', from: PROJECT_END, to: Infinity }];
+  }
   return withManualStatus(u, periods);
 }
 

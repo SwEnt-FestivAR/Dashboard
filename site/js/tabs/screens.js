@@ -1,7 +1,7 @@
 // Screens tab: status summary, filters, and screens grouped by feature, as cards or as a timeline.
 
-import { $, $$, esc, plural, seg, toggle, uniq } from '../core/utils.js';
-import { D, statusFileUrl } from '../core/store.js';
+import { $, $$, esc, fmtDate, plural, seg, toggle, uniq } from '../core/utils.js';
+import { D, PROJECT_END, statusFileUrl } from '../core/store.js';
 import { avatar, fillPeopleSelect } from '../core/ui.js';
 import { STATUSES, plannedUnits, statusBar, unitAssignees, unitId, unitIssues, unitStatus } from '../screens/units.js';
 import { screenCard } from '../screens/card.js';
@@ -76,9 +76,12 @@ function renderSummary() {
   const all = D.units;
   const count = (id) => all.filter((u) => unitStatus(u).status === id).length;
   const done = count('finalized');
+  const source = PROJECT_END
+    ? `The project ended on ${fmtDate(PROJECT_END)}: every screen is finalized, unless overridden by`
+    : 'Auto status from code, PRs &amp; issues, overridden by';
   $('#statusSummary').innerHTML = `
     <div class="card-head flush"><h3>${plural(all.length, 'screen')} · ${Math.round((100 * done) / all.length)}% finalized</h3>
-      <span class="muted small">Auto status from code, PRs &amp; issues, overridden by
+      <span class="muted small">${source}
         <a href="${esc(statusFileUrl())}" target="_blank" rel="noopener">status.json</a>. Click a badge to change it.</span></div>
     <div class="bar">${statusBar(all)}</div>
     <div class="legend">${STATUSES.map((s) => `<span title="${esc(s.desc)}">

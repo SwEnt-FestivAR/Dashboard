@@ -4,8 +4,8 @@
 // is the moment, shown as a date.
 // Returns badge definitions for badges() in ./badges.js.
 
-import { addWeeks, fmtDate, fmtNum, ts, weekStart } from '../core/utils.js';
-import { D } from '../core/store.js';
+import { addWeeks, fmtDate, fmtNum, ts } from '../core/utils.js';
+import { D, weekOf } from '../core/store.js';
 import { peerReviews } from '../reviews/stats.js';
 
 const JUBILEE_EVERY = 100; // one PR and one issue jubilee per hundred
@@ -54,12 +54,12 @@ function lineJubilees(commits) {
 /** Badges "Week n opener": the first commit (sorted oldest first) of each week, weeks numbered from the first commit's. */
 function weekOpeners(commits) {
   const firsts = new Map(); // week start -> its first commit
-  for (const c of commits) if (!firsts.has(weekStart(c.t))) firsts.set(weekStart(c.t), c);
+  for (const c of commits) if (!firsts.has(weekOf(c.t))) firsts.set(weekOf(c.t), c);
   if (!firsts.size) return [];
   const out = [];
   const last = Math.max(...firsts.keys());
   let n = 1;
-  for (let week = weekStart(commits[0].t); week <= last; week = addWeeks(week, 1), n++) {
+  for (let week = weekOf(commits[0].t); week <= last; week = addWeeks(week, 1), n++) {
     const c = firsts.get(week);
     if (c) out.push(moment('🔔', `Week ${n} opener`, `wrote the first commit of week ${n}, right after Friday 12:00`, c.a, c.t));
   }

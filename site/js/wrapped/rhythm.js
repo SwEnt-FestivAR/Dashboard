@@ -1,9 +1,9 @@
 // Wrapped tab, the rhythm of a person (pure logic): their commits from the first commit of the project to NOW,
 // dated by when they were written (like the Activity tab), in the viewer's local time. Weeks are the sprints of
-// weekStart() (Friday 12:00 → Friday 12:00). Every fact is relative to NOW, never to Date.now().
+// weekOf() (Friday 12:00 → Friday 12:00). Every fact is relative to NOW, never to Date.now().
 
-import { DAY, addWeeks, countBy, dayStart, weekStart } from '../core/utils.js';
-import { NOW } from '../core/store.js';
+import { DAY, addWeeks, countBy, dayStart } from '../core/utils.js';
+import { NOW, weekOf } from '../core/store.js';
 import { hourOf, longestStreak, weekdayOf } from '../activity/badge-commits.js';
 
 const SESSION_GAP = 2 * 3600; // commits closer than this belong to the same coding session
@@ -26,9 +26,9 @@ const rankOf = (values, login) => 1 + Object.values(values).filter((v) => v > (v
 
 /** Commits per sprint week, from the week of `start` to the week of NOW: [{ week: unix, n }]. */
 function weekly(commits, start) {
-  const counts = countBy(commits.map((c) => weekStart(c.t)));
+  const counts = countBy(commits.map((c) => weekOf(c.t)));
   const weeks = [];
-  for (let w = weekStart(start); w <= weekStart(NOW); w = addWeeks(w, 1)) weeks.push({ week: w, n: counts[w] || 0 });
+  for (let w = weekOf(start); w <= weekOf(NOW); w = addWeeks(w, 1)) weeks.push({ week: w, n: counts[w] || 0 });
   return weeks;
 }
 

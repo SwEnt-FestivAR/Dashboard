@@ -3,7 +3,7 @@
 // "Copy as Markdown" summary for meetings or Discord.
 
 import { $, $$, DAY, addWeeks, countBy, esc, fmtWeekDay, plural, sumBy, ts, weekStart } from '../core/utils.js';
-import { D, NOW, P, isCompleted, nameOf } from '../core/store.js';
+import { D, NOW, P, PROJECT_END, isCompleted, nameOf } from '../core/store.js';
 import { avatar, card, issueRow, kpis, listCard, listItems, prRow } from '../core/ui.js';
 import { issuesByPerson, issuesMarkdown, peopleIssuesHtml, unassignedHtml, unassignedIssues } from '../week/issues.js';
 
@@ -50,7 +50,8 @@ function setup() {
 /** Everything the tab shows for the selected week. */
 function weekData() {
   const from = addWeeks(weekStart(NOW), -state.offset), to = addWeeks(from, 1);
-  const inWeek = (t) => t >= from && t < to;
+  const until = state.offset ? to : Infinity; // whatever happens after the end of the project counts in its last week
+  const inWeek = (t) => t >= from && t < until;
   const created = (u) => Math.min(...[u.screen, u.viewModel].filter((f) => f && !f.inPR).map((f) => f.created));
   const commitsPerPerson = countBy(D.commits.filter((c) => inWeek(c.t)).map((c) => c.a));
   return {
@@ -63,7 +64,7 @@ function weekData() {
     newScreens: D.units.filter((u) => !u.planned && inWeek(created(u))),
     commits: Object.entries(commitsPerPerson).sort((a, b) => b[1] - a[1]),
     stale: D.openPRs.filter((p) => NOW - ts(p.u) > STALE_DAYS * DAY),
-    people: issuesByPerson(from, to),
+    people: issuesByPerson(from, until),
     unassigned: unassignedIssues(),
   };
 }
@@ -74,7 +75,8 @@ const committerRow = ([login, n]) => `<li>${avatar(login, 'sm')}<span class="tit
 
 function render() {
   const w = weekData();
-  $('#weekTitle').textContent = `${fmtWeekDay(w.from)} → ${fmtWeekDay(w.to)}${w.current ? ' (current)' : ''}`;
+  const currentLabel = PROJECT_END ? ' (last week of the project)' : ' (current)';
+  $('#weekTitle').textContent = `${fmtWeekDay(w.from)} → ${fmtWeekDay(w.to)}${w.current ? currentLabel : ''}`;
   $('#weekNav button[data-d="-1"]').disabled = w.current;
   $('#weekKpis').innerHTML = kpis([
     ['Commits', sumBy(w.commits, ([, n]) => n)],

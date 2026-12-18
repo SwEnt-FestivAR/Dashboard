@@ -1,8 +1,8 @@
 // PR-flow statistics of the Reviews tab: weekly series, team-wide averages and PR sizes, from D.prs.
 // PRs by bots are ignored; the review counts reuse peerReviews() (self-reviews and bots excluded).
 
-import { addWeeks, mean, median, sumBy, ts, weekStart } from '../core/utils.js';
-import { D } from '../core/store.js';
+import { addWeeks, mean, median, sumBy, ts } from '../core/utils.js';
+import { D, weekOf } from '../core/store.js';
 import { firstReviewWait, isHuman, peerReviews, readyAt } from './stats.js';
 
 /** PR size buckets, by lines added + deleted. */
@@ -17,14 +17,14 @@ const meanMedian = (values) => ({ mean: mean(values), median: median(values) });
 /** Every week start from the week of `first` to `last`, both included. */
 function weeksBetween(first, last) {
   const out = [];
-  for (let w = weekStart(first); w <= last; w = addWeeks(w, 1)) out.push(w);
+  for (let w = weekOf(first); w <= last; w = addWeeks(w, 1)) out.push(w);
   return out;
 }
 
 /** Closed PRs (drafts excluded) grouped by the week they were closed: [{ week, mean, median: ready → close seconds, n }]. */
 export function weeklyCloseTimes() {
   const weeks = {};
-  for (const pr of humanPRs().filter((p) => closeTime(p) != null)) (weeks[weekStart(ts(pr.cl))] ||= []).push(closeTime(pr));
+  for (const pr of humanPRs().filter((p) => closeTime(p) != null)) (weeks[weekOf(ts(pr.cl))] ||= []).push(closeTime(pr));
   return Object.entries(weeks).sort((a, b) => a[0] - b[0])
     .map(([week, times]) => ({ week: Number(week), ...meanMedian(times), n: times.length }));
 }
@@ -34,9 +34,9 @@ export function weeklyLineComments() {
   const reviews = D.prs.flatMap(peerReviews);
   if (!reviews.length) return [];
   const counts = {};
-  for (const r of reviews) counts[weekStart(r.t)] = (counts[weekStart(r.t)] || 0) + r.lc;
+  for (const r of reviews) counts[weekOf(r.t)] = (counts[weekOf(r.t)] || 0) + r.lc;
   const times = reviews.map((r) => r.t);
-  return weeksBetween(Math.min(...times), Math.max(...times)).map((week) => ({ week, n: counts[week] || 0 }));
+  return weeksBetween(Math.min(...times), weekOf(Math.max(...times))).map((week) => ({ week, n: counts[week] || 0 }));
 }
 
 /**

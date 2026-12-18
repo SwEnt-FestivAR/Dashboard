@@ -6,6 +6,7 @@ import { NOW } from '../core/store.js';
 
 /**
  * [[day start, ...sums]] for every local day from the first event to NOW, empty days included (zeros).
+ * Events after NOW (the project is over) count on its day.
  * events: [[unix, ...values]], in any order; the values of the events of a day are added up.
  */
 export function dailySums(events) {
@@ -13,7 +14,7 @@ export function dailySums(events) {
   const width = events[0].length - 1;
   const byDay = new Map();
   for (const [t, ...values] of events) {
-    const day = dayStart(t);
+    const day = dayStart(Math.min(t, NOW));
     const sums = byDay.get(day) || Array(width).fill(0);
     byDay.set(day, sums.map((s, i) => s + values[i]));
   }

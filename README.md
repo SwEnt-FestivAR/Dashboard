@@ -7,6 +7,8 @@
 
 A static dashboard for [SwEnt-FestivAR/FestivAR](https://github.com/SwEnt-FestivAR/FestivAR), deployed to GitHub Pages by GitHub Actions. It only **reads** FestivAR (git clone + public API) and never changes it.
 
+**The project ended on 18 December 2026 at 12:00** (`projectEnd` in [`status.json`](status.json)): every screen is finalized, the weeks, curves and ages stop at that date, and a build after it only refreshes the information (anything that happens later counts in the last week). Every visit opens with a little party, confetti and the final numbers; a click closes it and the 🎉 button of the top bar plays it again.
+
 **Tabs**
 - **Contributors**: commits, merged PRs, open PRs, issues solved (closed as completed, not "not planned"), and lines added/deleted per person, plus weekly activity (commits, merged PRs, or lines added above zero and deleted below zero; commits and lines count in the week their PR was merged into main, not the week they were written). The commit total includes merge commits, like on GitHub (a commit titled "Merge branch … into …" counts as one even when git recorded it with a single parent, so the code it brings in is not credited to whoever merged), and each card shows a person's merge commits in small under their commits; everything else, badges included, counts commits without merges. You can filter by period (the per-person totals then count the commits written and the PRs merged during it), hide bots, and click a person to focus the charts on them.
 - **This week**: what happened in a week, i.e. **from Friday 12:00 to the next Friday 12:00** (the sprint boundary): merged PRs, closed issues, new screens, most active people (commits written that week), stale PRs (no activity for 3+ days). It also shows, **per person**, every open issue assigned to them right now and the issues they closed during the week, and the **unassigned open issues** split into user stories (label "user story" or "US-XX:" title) and tasks. Weekly charts and the profile calendar use the same weeks. Use ← → to change week and **Copy as Markdown** to paste a summary in a meeting or on Discord.
@@ -32,11 +34,11 @@ Press **Ctrl+K** (**Cmd+K** on a Mac, or **/**, or click **Search**) anywhere to
 | Planned | not in the code yet, only named in an open issue ("Implement the My tasks Screen") | auto |
 | In development | the Screen or the ViewModel (not needed for a Fragment) is not on `main` yet, **or** an open issue is about it | auto |
 | Developed | Screen and ViewModel (or a Fragment alone) on `main`, no open issue about it (open PRs and branches touching it are shown on the card but do not change the status) | auto |
-| Finalized | done and validated by the team | manual |
+| Finalized | done and validated by the team, or the project is over (`projectEnd` in `status.json`) | manual, then auto at the end of the project |
 
 Hover the status badge of a card to see why a screen is still in development (e.g. "ViewModel not on main, 2 open issues").
 
-**Finalized** is the only status set by hand, in [`status.json`](status.json). On the site, click a status badge to get the entry, then paste it into the file:
+Before the end of the project, **Finalized** is the only status set by hand, in [`status.json`](status.json). On the site, click a status badge to get the entry, then paste it into the file:
 
 ```json
 {
@@ -53,7 +55,7 @@ Hover the status badge of a card to see why a screen is still in development (e.
 1. Push this repo to GitHub.
 2. Go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
 3. The workflow needs to push the daily snapshot and the badge dates to the `data` branch. It asks for `contents: write`; if the organization restricts that, allow it in **Settings → Actions → General → Workflow permissions** ("Read and write permissions").
-4. The workflow `.github/workflows/deploy.yml` runs on every push to `main`, every 2 hours, and on demand (**Actions → Build & deploy dashboard → Run workflow**). There are no automatic builds at night (01:30–07:30) or from Thursday 00:00 to Friday 11:00, Swiss time (summer time included). The automatic runs are started by `.github/workflows/refresh.yml`, not by a cron: GitHub drops most scheduled runs. That workflow waits 2 hours, starts a build, then starts itself again. It stops completely during the Thursday pause, so it does not hold a runner that FestivAR's CI could use. It is (re)started by every push, by a few crons (including several on Friday after 11:00), or by hand (**Actions → Refresh every 2 hours → Run workflow**).
+4. The workflow `.github/workflows/deploy.yml` runs on every push to `main` and on demand (**Actions → Build & deploy dashboard → Run workflow**). The automatic builds every 2 hours stopped with the project.
 
 ## Local preview
 

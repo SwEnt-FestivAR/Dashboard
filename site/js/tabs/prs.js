@@ -4,7 +4,7 @@
 // Above the kanban, a "who can review" card lists who is not a reviewer of a PR still in review, and a foldable
 // card shows the lines each person reviewed, and got merged, this week.
 
-import { $, DAY, addWeeks, countBy, esc, fmtWeekDay, plural, sumBy, ts, uniq, weekStart } from '../core/utils.js';
+import { $, DAY, countBy, esc, fmtWeekDay, plural, sumBy, ts, uniq, weekStart } from '../core/utils.js';
 import { D, NOW, P, ago, nameOf } from '../core/store.js';
 import { avatar, fillPeopleSelect, kpis, linesHtml, prLink } from '../core/ui.js';
 import { approvalTimes, reviewersOf } from '../reviews/stats.js';
@@ -43,10 +43,10 @@ const isStale = (p) => NOW - ts(p.u) > STALE_DAYS * DAY;
 
 /** PRs (open or merged) with a peer approval during the current week, latest approval first, with `approvedAt`. */
 function approvedThisWeek() {
-  const from = weekStart(NOW), to = addWeeks(from, 1);
+  const from = weekStart(NOW);
   return D.prs
     .filter((p) => p.s === 'open' || p.m)
-    .map((p) => ({ ...p, approvedAt: Math.max(0, ...approvalTimes(p).filter((t) => t >= from && t < to)) }))
+    .map((p) => ({ ...p, approvedAt: Math.max(0, ...approvalTimes(p).filter((t) => t >= from)) }))
     .filter((p) => p.approvedAt)
     .sort((a, b) => b.approvedAt - a.approvedAt);
 }
@@ -63,10 +63,10 @@ const group = (cls, title, tiles) => `<div class="rl-group ${cls}">
 /** Lines of the PRs each person reviewed, and of their own PRs merged, during the current week. */
 function weekLines() {
   if (!D.hasToken) return '<p class="muted small">PR sizes and reviews need the review data of the deployed site.</p>';
-  const from = weekStart(NOW), to = addWeeks(from, 1);
+  const from = weekStart(NOW);
   const tiles = (rows) => rows.map((r) => tile(r.login, `${plural(r.n, 'PR')} · ${linesHtml(r.add, r.del)}`));
-  return group('info', 'Reviewed this week', tiles(reviewedLines(from, to)))
-    + group('ok', 'Merged this week', tiles(mergedLines(from, to)));
+  return group('info', 'Reviewed this week', tiles(reviewedLines(from)))
+    + group('ok', 'Merged this week', tiles(mergedLines(from)));
 }
 
 /**

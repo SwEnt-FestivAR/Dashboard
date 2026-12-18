@@ -9,8 +9,8 @@
 // The badges first shown less than a day ago, plus the NEW_BEFORE latest ones before them (dates from badges.json,
 // see scripts/badge-dates.mjs), wear a NEW sticker.
 
-import { DAY, uniq } from '../core/utils.js';
-import { NOW, P, color, nameOf } from '../core/store.js';
+import { DAY, ts, uniq } from '../core/utils.js';
+import { D, P, color, nameOf } from '../core/store.js';
 import { avatar } from '../core/ui.js';
 import { absurdBadges } from './badge-absurd.js';
 import { clockBadges } from './badge-clock.js';
@@ -99,13 +99,13 @@ export function badgeTallyHtml({ live, fixed }, logins) {
 }
 
 /**
- * Titles of the badges to mark as new among `list`: the ones first seen less than a day before NOW, plus the
+ * Titles of the badges to mark as new among `list`: the ones first seen less than a day before the last build, plus the
  * NEW_BEFORE latest ones before them. `firstSeen` = { title: unix when the badge first appeared } (badges.json);
  * titles missing from it, or dated 0 (there before tracking started), are never new.
  */
 export function newTitles(list, firstSeen) {
   const dated = list.map((b) => [b.title, firstSeen[b.title]]).filter(([, t]) => t > 0).sort((a, b) => b[1] - a[1]);
-  const lastDay = dated.filter(([, t]) => t > NOW - DAY).length;
+  const lastDay = dated.filter(([, t]) => t > ts(D.generatedAt) - DAY).length;
   return new Set(dated.slice(0, lastDay + NEW_BEFORE).map(([title]) => title));
 }
 

@@ -6,6 +6,7 @@ import { D, initStore, repoUrl } from './core/store.js';
 import { TABS } from './tabs/index.js';
 import { initSearch } from './search.js';
 import { initSounds } from './core/sound.js';
+import { initParty } from './party.js';
 
 async function loadJson(path) {
   const res = await fetch(path, { cache: 'no-cache' });
@@ -66,6 +67,7 @@ async function boot() {
   initSearch(); // after setup(): the Screens tab adds the planned screens to D.units
   window.addEventListener('hashchange', () => { scrollTo(0, 0); showTab(); });
   showTab();
+  initParty($('#partyBtn'));
 }
 
 boot();

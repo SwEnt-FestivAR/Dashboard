@@ -1,7 +1,7 @@
 // Contributors tab: KPIs, one card per person, and charts, filtered by period.
 
-import { $, $$, DAY, addWeeks, css, esc, fmtNum, fmtShortDate, seg, sumBy, toggle, ts, weekStart } from '../core/utils.js';
-import { D, NOW, P, color, isCompleted, nameOf } from '../core/store.js';
+import { $, $$, DAY, addWeeks, css, esc, fmtNum, fmtShortDate, seg, sumBy, toggle, ts } from '../core/utils.js';
+import { D, NOW, P, color, isCompleted, nameOf, weekOf } from '../core/store.js';
 import { avatar, chart, chartCard, chartOptions, clearChart, kpis, linesHtml, peopleBarChart } from '../core/ui.js';
 
 const state = {
@@ -164,14 +164,14 @@ function renderWeeklyChart(logins) {
   if (!events.length) return clearChart('timeChart');
 
   const weeks = [];
-  for (let w = weekStart(Math.min(...events.map(([t]) => t))); w <= weekStart(NOW); w = addWeeks(w, 1)) weeks.push(w);
+  for (let w = weekOf(Math.min(...events.map(([t]) => t))); w <= weekOf(NOW); w = addWeeks(w, 1)) weeks.push(w);
   const index = new Map(weeks.map((w, i) => [w, i]));
   const zeros = () => Object.fromEntries(logins.map((l) => [l, weeks.map(() => 0)]));
   const up = zeros(), down = zeros();
   for (const [t, a, add, del] of events) {
     if (!up[a]) continue;
-    up[a][index.get(weekStart(t))] += add;
-    down[a][index.get(weekStart(t))] -= del;
+    up[a][index.get(weekOf(t))] += add;
+    down[a][index.get(weekOf(t))] -= del;
   }
 
   const lines = state.timeMetric === 'lines';

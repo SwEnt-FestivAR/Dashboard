@@ -7,7 +7,7 @@ name: Build & deploy dashboard
 on:
   push:
     branches: [main]
-  workflow_dispatch: # by hand, and every 2 hours by refresh.yml (same-day runs replace today's snapshot)
+  workflow_dispatch: # by hand: the project is over, nothing starts it automatically anymore
 
 permissions:
   contents: write # push the daily snapshot to the `data` branch
@@ -58,7 +58,7 @@ jobs:
 
       - name: Date the new badges
         run: |
-          node scripts/badge-dates.mjs history/badges.json site/data.json
+          node scripts/badge-dates.mjs history/badges.json site/data.json status.json
           cp history/badges.json site/badges.json
 
       - name: Save the history
