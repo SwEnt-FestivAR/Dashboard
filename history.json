@@ -584,9 +584,9 @@
   "issuesClosed": 724,
   "screens": {
    "planned": 0,
-   "in-dev": 1,
-   "developed": 31,
-   "finalized": 0
+   "in-dev": 0,
+   "developed": 0,
+   "finalized": 32
   }
  }
 ]
